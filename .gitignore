@@ -22,6 +22,9 @@ pnpm-debug.log*
 # astro
 .astro/
 
+# wrangler local state
+.wrangler/
+
 # editor
 .vscode/*
 !.vscode/extensions.json

@@ -1,0 +1,13 @@
+{
+  "name": "@francastell/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Design tokens, fonts and Tailwind v4 utilities shared by every francastell.com site",
+  "exports": {
+    "./theme.css": "./theme.css"
+  },
+  "files": [
+    "theme.css"
+  ]
+}

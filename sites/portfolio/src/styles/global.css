@@ -1,0 +1,5 @@
+/* Portfolio entry: shared tokens from the workspace package. */
+@import "@francastell/ui/theme.css";
+
+@source "../../src";
+@source "../../../../packages/ui";

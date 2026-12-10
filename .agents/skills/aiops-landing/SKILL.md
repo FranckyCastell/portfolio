@@ -31,7 +31,7 @@ Es una página de servicio, no un CV. Su único trabajo es que un CTO o un head 
 
 ## Animación del canvas
 
-`src/pages/aiops.astro` contiene el script. Fases y tiempos:
+`sites/aiops/src/pages/index.astro` contiene el script. Fases y tiempos:
 
 | Estado | Tiempo | Qué pasa |
 | :--- | :--- | :--- |

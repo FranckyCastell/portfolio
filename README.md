@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/logo.png" width="72" height="72" alt="Francesc Castell logo" />
+<img src="sites/portfolio/public/logo.png" width="72" height="72" alt="Francesc Castell logo" />
 
 # Francesc Castell · Portfolio
 
@@ -15,19 +15,22 @@ multi-account AWS, Terraform and AI operations.
 
 ## Overview
 
-Two surfaces, one codebase:
+Two surfaces, one repository, two deployments:
 
-| Surface | Audience | Job |
-| :--- | :--- | :--- |
-| `francastell.com` | Hiring managers, recruiters, engineers | Show the work and get interviews |
-| `aiops.francastell.com` | CTOs, platform leads, SRE leads | Explain a read-only AIOps service and open a conversation |
+| Surface | Audience | Job | Worker |
+| :--- | :--- | :--- | :--- |
+| `francastell.com` | Hiring managers, recruiters, engineers | Show the work and get interviews | `portfolio` |
+| `aiops.francastell.com` | CTOs, platform leads, SRE leads | Explain a read-only AIOps service and open a conversation | `aiops-landing` |
 
 The portfolio is a static, editorial site: home, about, experience, projects,
 stack, contact, 404, plus dynamic `robots.txt` and `sitemap.xml`. The AIOps
 landing is a single page with a canvas simulation of an incident investigation.
 
-No client-side framework. No database. One worker, static assets and one
-`<canvas>` animation.
+No client-side framework. No database. Two workers serving static assets, one
+`<canvas>` animation and a shared design system.
+
+Why two workers: a broken AIOps deploy must not be able to take the portfolio
+down. They share `packages/ui` (tokens, fonts) but build and deploy separately.
 
 ## Stack
 
@@ -38,82 +41,106 @@ No client-side framework. No database. One worker, static assets and one
 | Language | TypeScript (strict) |
 | Fonts | Inter, Inter Tight, JetBrains Mono (self-hosted woff2) |
 | Runtime | Cloudflare Workers + Static Assets |
-| Deploy | Workers Builds, on every push to `main` |
+| Deploy | Workers Builds, one project per worker, on every push to `main` |
+| Repo layout | npm workspaces (`sites/*`, `packages/*`) |
 
 ## Structure
 
 ```
 .
-├── public/
-│   ├── fonts/                  # self-hosted woff2
-│   ├── og-image.{svg,png}      # 1200×630 social card
-│   └── favicon*, icon-*        # favicon and PWA icons
-├── src/
-│   ├── pages/
-│   │   ├── index.astro         # hero, focus, selected work, CTA
-│   │   ├── about.astro         # background, day to day, principles
-│   │   ├── experience.astro    # platform scope + career timeline
-│   │   ├── projects.astro      # role and outcome per project
-│   │   ├── stack.astro         # skill groups
-│   │   ├── contact.astro       # channels
-│   │   ├── aiops.astro         # service landing + canvas animation
-│   │   ├── 404.astro
-│   │   ├── robots.txt.ts
-│   │   └── sitemap.xml.ts
-│   ├── layouts/
-│   │   ├── BaseLayout.astro    # portfolio shell: nav, footer, SEO, theme
-│   │   ├── PageLayout.astro    # inner page: eyebrow, heading, lede
-│   │   └── LandingLayout.astro # AIOps landing: minimal, noindex
-│   ├── components/
-│   │   ├── Nav.astro
-│   │   ├── MobileMenu.astro
-│   │   ├── ThemeToggle.astro
-│   │   ├── ScrollChrome.astro
-│   │   ├── Footer.astro
-│   │   └── Seo.astro
-│   ├── data/                   # typed content
-│   │   ├── site.ts
-│   │   ├── focus.ts
-│   │   ├── experience.ts
-│   │   ├── projects.ts
-│   │   ├── skills.ts
-│   │   └── certifications.ts
-│   ├── styles/global.css       # @theme tokens, fonts, base, utilities
-│   └── worker.ts               # host rewrite for the AIOps subdomain
-├── wrangler.toml
-└── .agents/skills/             # project skills for AI agents
+├── sites/
+│   ├── portfolio/                  # Worker `portfolio` → francastell.com + www
+│   │   ├── public/
+│   │   │   ├── fonts/              # self-hosted woff2
+│   │   │   ├── og-image.{svg,png}  # 1200×630 social card
+│   │   │   └── favicon*, icon-*    # favicon and PWA icons
+│   │   ├── src/
+│   │   │   ├── pages/
+│   │   │   │   ├── index.astro     # hero, focus, selected work, CTA
+│   │   │   │   ├── about.astro     # background, day to day, principles
+│   │   │   │   ├── experience.astro# platform scope + career timeline
+│   │   │   │   ├── projects.astro  # role and outcome per project
+│   │   │   │   ├── stack.astro     # skill groups
+│   │   │   │   ├── contact.astro   # channels
+│   │   │   │   ├── 404.astro
+│   │   │   │   ├── robots.txt.ts
+│   │   │   │   └── sitemap.xml.ts
+│   │   │   ├── layouts/
+│   │   │   │   ├── BaseLayout.astro# portfolio shell: nav, footer, SEO, theme
+│   │   │   │   └── PageLayout.astro# inner page: eyebrow, heading, lede
+│   │   │   ├── components/
+│   │   │   │   ├── Nav.astro
+│   │   │   │   ├── MobileMenu.astro
+│   │   │   │   ├── ThemeToggle.astro
+│   │   │   │   ├── ScrollChrome.astro
+│   │   │   │   ├── Footer.astro
+│   │   │   │   └── Seo.astro
+│   │   │   ├── data/               # typed content
+│   │   │   │   ├── site.ts
+│   │   │   │   ├── focus.ts
+│   │   │   │   ├── experience.ts
+│   │   │   │   ├── projects.ts
+│   │   │   │   ├── skills.ts
+│   │   │   │   └── certifications.ts
+│   │   │   ├── styles/global.css   # imports the shared theme + Tailwind sources
+│   │   │   └── worker.ts           # workers.dev + /aiops redirects
+│   │   └── wrangler.toml
+│   └── aiops/                      # Worker `aiops-landing` → aiops.francastell.com
+│       ├── public/                 # fonts + favicons used by the landing
+│       ├── src/
+│       │   ├── pages/index.astro   # service landing + canvas animation
+│       │   ├── layouts/LandingLayout.astro
+│       │   └── styles/global.css
+│       └── wrangler.toml           # declares the route in the repo
+├── packages/
+│   └── ui/                         # @francastell/ui
+│       ├── theme.css               # OKLCH tokens, @theme, @utility, @font-face
+│       └── package.json
+├── package.json                    # workspaces + scripts
+└── .agents/skills/                 # project skills for AI agents
 ```
 
 ## Commands
 
-Node 24 is required.
+Node 24 is required. Run them from the repo root.
 
 ```bash
 export PATH="$HOME/.nvm/versions/node/v24.12.0/bin:$PATH"
 
 npm install
-npm run dev        # http://localhost:4321
-npm run build      # static build to dist/
-npm run preview    # serve the build locally
+npm run dev            # portfolio on http://localhost:4321
+npm run dev:aiops      # AIOps landing on http://localhost:4321
+npm run build          # builds both sites
+npm run build:aiops    # only the AIOps landing
+npm run preview        # serves the workspace you pass with -w
+npm run check          # astro check on every workspace
 ```
 
 ## Deploy
 
-Push to `main`. Cloudflare Workers Builds runs `npm run build` and deploys the
-worker with static assets. There is no manual step.
+Each site is its own Cloudflare Worker connected to this repository through
+Workers Builds. Push to `main`, nothing else.
 
-`wrangler.toml` runs the worker before assets (`run_worker_first = true`) so the
-subdomain rewrite works:
+| Worker | Root directory | Build | Deploy |
+| :--- | :--- | :--- | :--- |
+| `portfolio` | `/sites/portfolio/` | `npm run build` | `npx wrangler deploy` |
+| `aiops-landing` | `/sites/aiops/` | `npm run build` | `npx wrangler deploy` |
 
-- `aiops.francastell.com/` → `/aiops`
-- `francastell.com/aiops` → `301` to the subdomain
+Build watch paths: `sites/<site>/**` and `packages/**`, so a change in the
+shared theme rebuilds both and a page change rebuilds only its site.
 
-DNS: `AAAA aiops` → `100::`, proxied, plus a worker route
-`aiops.francastell.com/*`. See `.agents/skills/deploy-cloudflare/SKILL.md`.
+Routing:
+
+- `francastell.com` — Workers Custom Domain on `portfolio` (dashboard).
+- `www.francastell.com` — CNAME to the apex, `301` handled by Cloudflare.
+- `aiops.francastell.com` — route declared in `sites/aiops/wrangler.toml`.
+- `francastell.com/aiops` — `301` to the subdomain, from `sites/portfolio/src/worker.ts`.
+
+See `.agents/skills/deploy-cloudflare/SKILL.md` for details and verification.
 
 ## Content
 
-All copy lives in `src/data/*.ts` or at the top of each page. Rules:
+All copy lives in `sites/portfolio/src/data/*.ts` or at the top of each page.
 
 - No client names. Sectors only.
 - No metrics without evidence.
@@ -125,9 +152,10 @@ See `.agents/skills/site-content/SKILL.md` for the full policy.
 
 ## AIOps landing
 
-`src/pages/aiops.astro` contains the offer and the animation. The canvas draws
-alert particles, beams to three sources, a pulsing agent core and a shockwave.
-It is driven by a small state machine and respects `prefers-reduced-motion`.
+`sites/aiops/src/pages/index.astro` contains the offer and the animation. The
+canvas draws alert particles, beams to three sources, a pulsing agent core and a
+shockwave. It is driven by a small state machine and respects
+`prefers-reduced-motion`.
 
 The page carries `noindex, nofollow` until the commercial and legal situation is
 resolved. See `.agents/skills/aiops-landing/SKILL.md`.
