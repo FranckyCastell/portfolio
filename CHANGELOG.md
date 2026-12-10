@@ -5,6 +5,39 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are dates because the site deploys continuously.
 
+## 2026-12-10
+
+### Changed
+
+- Repo restructured as an npm workspaces monorepo: `sites/portfolio`,
+  `sites/aiops` and `packages/ui`. One Astro project per surface, one Worker per
+  surface, independent deploys.
+- The AIOps landing moved from `francastell.com/aiops` to its own Worker
+  (`aiops-landing`), so a broken AIOps deploy can no longer take the portfolio
+  down. `francastell.com/aiops` keeps its 301.
+- Design tokens, fonts and Tailwind utilities moved to `@francastell/ui`
+  (`packages/ui/theme.css`); each site imports the theme and declares its own
+  `@source` paths.
+- Root scripts now delegate with `-w`: `dev`, `dev:aiops`, `build`,
+  `build:portfolio`, `build:aiops`, `check`.
+- Docs updated for the new layout: `README.md`, `AGENTS.md` and the
+  `deploy-cloudflare`, `design-system`, `aiops-landing` and `site-content`
+  skills.
+
+### Added
+
+- `[[routes]]` for `aiops.francastell.com/*` in `sites/aiops/wrangler.toml`: the
+  route is now declared in the repo instead of living only in the dashboard.
+- Explicit types in `sites/portfolio/src/worker.ts` (`Request`, `Env`) so
+  `astro check` passes for the portfolio workspace.
+
+### Removed
+
+- `src/worker.ts` no longer rewrites the `aiops` hostname: that worker never
+  sees it any more. It keeps the `workers.dev` redirect and the `/aiops` 301.
+- Cloudflare Tunnel `medkus`, its ingress hostnames and the two `Medkus Beta`
+  Zero Trust Access apps. The beta instance stays reachable over Tailscale only.
+
 ## 2026-11-27
 
 ### Added

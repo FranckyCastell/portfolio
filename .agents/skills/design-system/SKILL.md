@@ -7,7 +7,7 @@ description: Tokens, tipografía, componentes y reglas visuales del portfolio. �
 
 ## Tokens
 
-Todo vive en `src/styles/global.css` dentro de `@theme`. No hay `tailwind.config.ts`.
+Todo vive en `packages/ui/theme.css` (`@francastell/ui`) dentro de `@theme`. No hay `tailwind.config.ts`. Cada sitio lo importa desde su `src/styles/global.css` y declara sus `@source`.
 
 | Token | Uso |
 | :--- | :--- |
@@ -27,14 +27,14 @@ Colores en OKLCH. El tema oscuro se activa con `.dark` en `<html>`.
 - **Cuerpo:** Inter, 400/500.
 - **Utilidad:** JetBrains Mono, 400/500. Etiquetas, metadatos, código.
 
-Fuentes autoalojadas en `public/fonts/`. Nunca añadir Google Fonts.
+Fuentes autoalojadas en `sites/*/public/fonts/` (268 KB, copiadas en ambos sitios). Nunca añadir Google Fonts.
 
 ## Componentes
 
-- `BaseLayout.astro` — shell del portfolio: nav, footer, SEO, View Transitions, theme.
-- `PageLayout.astro` — páginas internas: eyebrow, heading, lede.
-- `LandingLayout.astro` — landing de AIOps: sin nav del portfolio, `noindex`.
-- `Seo.astro` — meta, JSON-LD, OG. Solo para el portfolio.
+- `sites/portfolio/src/layouts/BaseLayout.astro` — shell del portfolio: nav, footer, SEO, View Transitions, theme.
+- `sites/portfolio/src/layouts/PageLayout.astro` — páginas internas: eyebrow, heading, lede.
+- `sites/aiops/src/layouts/LandingLayout.astro` — landing de AIOps: sin nav del portfolio, `noindex`.
+- `sites/portfolio/src/components/Seo.astro` — meta, JSON-LD, OG. Solo para el portfolio.
 
 ## Reglas
 

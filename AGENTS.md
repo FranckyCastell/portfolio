@@ -3,14 +3,16 @@
 ## Project
 
 Personal site of Francesc Castell, Cloud Engineer (AWS, Terraform, AI operations).
-Two surfaces share one Astro codebase:
+One repository, two Astro sites and two Workers, so a bad AIOps deploy cannot
+take the portfolio down:
 
-| Surface | Path | Audience | Job |
-| :--- | :--- | :--- | :--- |
-| `francastell.com` | `/` | Hiring managers, recruiters | Portfolio, get interviews |
-| `aiops.francastell.com` | `/aiops` | CTOs, platform leads | Service landing, open a conversation |
+| Surface | Site | Worker | Audience | Job |
+| :--- | :--- | :--- | :--- | :--- |
+| `francastell.com` | `sites/portfolio` | `portfolio` | Hiring managers, recruiters | Portfolio, get interviews |
+| `aiops.francastell.com` | `sites/aiops` | `aiops-landing` | CTOs, platform leads | Service landing, open a conversation |
 
-Static output. No backend, no database, no client-side framework.
+Static output. No backend, no database, no client-side framework. Shared design
+tokens live in `packages/ui` (`@francastell/ui`), consumed by npm workspaces.
 
 ## Stack
 
@@ -25,28 +27,41 @@ Static output. No backend, no database, no client-side framework.
 
 ## Commands
 
-Node 24 is required.
+Node 24 is required. Run from the repo root (npm workspaces).
 
 ```bash
 export PATH="$HOME/.nvm/versions/node/v24.12.0/bin:$PATH"
 
 npm install
-npm run dev
-npm run build      # must pass before commit
-npm run preview
-npx astro check    # optional type diagnostics
+npm run dev            # portfolio, http://localhost:4321
+npm run dev:aiops      # AIOps landing, http://localhost:4321
+npm run build          # both sites, must pass before commit
+npm run build:aiops    # only sites/aiops
+npm run check          # astro check per workspace (red on main before this split)
 ```
 
 ## Structure
 
-- `src/pages/` — one file per route; `aiops.astro` includes the canvas script.
-- `src/layouts/` — `BaseLayout` (portfolio shell), `PageLayout` (inner pages),
-  `LandingLayout` (AIOps landing, noindex).
-- `src/components/` — nav, footer, theme toggle, scroll chrome, SEO.
-- `src/data/` — typed content: `site`, `focus`, `experience`, `projects`,
-  `skills`, `certifications`.
-- `src/styles/global.css` — tokens, fonts, base, utilities.
-- `src/worker.ts` — host rewrite for the AIOps subdomain.
+```
+sites/portfolio/     # portfolio worker: pages, layouts, components, data
+  src/pages/         # one file per route (no aiops page any more)
+  src/worker.ts      # workers.dev → apex, /aiops → 301 to the subdomain
+  src/styles/global.css  # imports @francastell/ui/theme.css + @source
+  public/            # fonts, og-image, favicons
+sites/aiops/         # AIOps worker: landing only
+  src/pages/index.astro     # service landing + canvas script
+  src/layouts/LandingLayout.astro  # minimal, noindex
+  public/            # fonts and favicons the landing preloads
+packages/ui/         # @francastell/ui → theme.css (tokens, @theme, @utility)
+```
+
+- `sites/portfolio/src/pages/` — one file per route.
+- `sites/portfolio/src/layouts/` — `BaseLayout` (portfolio shell),
+  `PageLayout` (inner pages).
+- `sites/portfolio/src/components/` — nav, footer, theme toggle, scroll chrome, SEO.
+- `sites/portfolio/src/data/` — typed content: `site`, `focus`, `experience`,
+  `projects`, `skills`, `certifications`.
+- `packages/ui/theme.css` — OKLCH tokens, fonts, base, utilities.
 - `.agents/skills/` — project skills. Read the relevant one before editing.
 
 ## Content rules
@@ -73,10 +88,10 @@ Full reference in `.agents/skills/design-system/SKILL.md`. Essentials:
 
 ## Deploy
 
-Push to `main`; Cloudflare Workers Builds deploys automatically. Details in
+Push to `main`; Workers Builds deploys each worker on its own. Details in
 `.agents/skills/deploy-cloudflare/SKILL.md`.
 
-`wrangler.toml`:
+`portfolio` — `sites/portfolio/wrangler.toml`, root directory `/sites/portfolio/`:
 
 ```toml
 name = "portfolio"
@@ -89,15 +104,32 @@ html_handling = "drop-trailing-slash"
 run_worker_first = true
 ```
 
-Subdomain: `AAAA aiops` → `100::` proxied, plus a worker route
-`aiops.francastell.com/*` → `portfolio`. `worker.ts` rewrites `/` to `/aiops`
-and redirects `francastell.com/aiops` with a 301.
+`aiops-landing` — `sites/aiops/wrangler.toml`, root directory `/sites/aiops/`.
+Static assets only, no worker script, route declared in the repo:
+
+```toml
+name = "aiops-landing"
+
+[assets]
+directory = "./dist"
+html_handling = "drop-trailing-slash"
+
+[[routes]]
+pattern = "aiops.francastell.com/*"
+zone_name = "francastell.com"
+```
+
+Routing lives in three places: the apex is a Workers Custom Domain managed in
+the dashboard, `www` is a CNAME to the apex, and the AIOps route is declared in
+`wrangler.toml`. `sites/portfolio/src/worker.ts` redirects `francastell.com/aiops`
+with a 301 so old links keep working.
 
 ## Gotchas
 
-1. **Assets before worker.** Without `run_worker_first = true`, the asset router
-   serves `/` and every existing route before the worker runs. The subdomain
-   rewrite silently stops working.
+1. **Assets before worker.** Without `run_worker_first = true` in
+   `sites/portfolio`, the asset router serves `/` and every existing route
+   before the worker runs, so the `/aiops` redirect never fires. The AIOps
+   worker has no script at all: it relies on the asset router only.
 2. **Theme + View Transitions.** `ClientRouter` replaces `<html>` attributes on
    navigation. The anti-FOUC script in `BaseLayout` re-applies `.dark` on
    `astro:after-swap`; any new script touching the document must do the same.
@@ -113,7 +145,7 @@ and redirects `francastell.com/aiops` with a 301.
 
 ## AIOps animation
 
-`src/pages/aiops.astro`. A canvas scene with four states:
+`sites/aiops/src/pages/index.astro`. A canvas scene with four states:
 
 | State | Time | Visual |
 | :--- | :--- | :--- |
@@ -141,6 +173,7 @@ Manual checks:
 - `/` and `/about`, `/experience`, `/projects`, `/stack`, `/contact` return 200.
 - `aiops.francastell.com` returns 200 and shows the landing.
 - `francastell.com/aiops` returns 301 to the subdomain.
+- `sites/aiops/dist/` contains `index.html` (the landing is the site root now).
 - Both themes on the portfolio.
 - 390px viewport: nav, hero, canvas and result card.
 - Reduced motion: canvas shows the final frame, no animation.

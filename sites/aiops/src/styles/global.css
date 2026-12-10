@@ -1,0 +1,5 @@
+/* AIOps entry: same design tokens as the portfolio. */
+@import "@francastell/ui/theme.css";
+
+@source "../../src";
+@source "../../../../packages/ui";

@@ -2,6 +2,10 @@ name = "portfolio"
 main = "src/worker.ts"
 compatibility_date = "2025-01-01"
 
+# Serves the apex (Workers Custom Domain, managed in the dashboard) and
+# www.francastell.com (CNAME to the apex). The AIOps subdomain is a separate
+# worker: sites/aiops. This worker only keeps the 301 for /aiops.
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"

@@ -19,7 +19,7 @@ No mezcles registros: el portfolio es una carta de presentación; la landing es 
 1. **Nada de métricas sin respaldo.** Si no hay una medición propia o una fuente pública, no se escribe. Ejemplo prohibido: "reduce el diagnóstico de 6 días a minutos".
 2. **No nombrar clientes.** Ni UPC, ni Generalitat, ni CCMA, ni MSF, ni ningún otro. Se habla de sectores: administración pública, media, retail, seguros, investigación, ONG.
 3. **Autoría honesta.** Lo construido por Francesc va en primera persona ("I designed", "I built"). El trabajo del equipo se describe como entorno ("the platform I work on", "work across a 100+ repository estate"). Nunca atribuirse herramientas de compañeros.
-4. **Certificaciones.** Solo se afirman las que están `active` en `src/data/certifications.ts`. Las `in-progress` se describen como "currently studying".
+4. **Certificaciones.** Solo se afirman las que están `active` en `sites/portfolio/src/data/certifications.ts`. Las `in-progress` se describen como "currently studying".
 5. **Sin superlativos.** Nada de "best", "world-class", "cutting-edge". Hechos concretos.
 6. **Sin "LLMOps"** para describir operaciones. Es AIOps. LLMOps es el ciclo de vida de modelos y confunde al comprador técnico.
 

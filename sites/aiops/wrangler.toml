@@ -1,0 +1,13 @@
+name = "aiops-landing"
+compatibility_date = "2025-01-01"
+
+# Static assets only, no worker script: /aiops was promoted to this site's
+# index, so the asset router can serve it directly.
+[assets]
+directory = "./dist"
+html_handling = "drop-trailing-slash"
+
+# The route lives in the repo so a redeploy cannot lose it.
+[[routes]]
+pattern = "aiops.francastell.com/*"
+zone_name = "francastell.com"
