@@ -170,9 +170,11 @@ const marcas = Array.from({ length: 13 }, (_, i) => i * 10);
 
   <!-- Texto -->
   <p class="lema telemetria absolute text-cala" data-intro data-texto>{t.portada.lema}</p>
+  <!-- En el DOM, la frase va en orden de lectura (abajo → arriba); en pantalla, cada línea a su cota. -->
   <h1 id="titulo-portada" class="titular">
-    <span class="techo absolute block overflow-hidden"><span class="block" data-l2>{arriba}</span></span>
     <span class="superficie absolute block overflow-hidden"><span class="block text-cala" data-l1>{abajo}</span></span>
+    {' '}
+    <span class="techo absolute block overflow-hidden"><span class="block" data-l2>{arriba}</span></span>
   </h1>
   <div class="bajo-agua relative grid gap-5 lg:grid-cols-12 lg:items-start">
     <p class="max-w-[54ch] text-pretty text-cal/80 lg:col-span-7 lg:text-lg/relaxed" data-intro data-texto>{t.portada.intro}</p>
