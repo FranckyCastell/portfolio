@@ -25,7 +25,7 @@
 
   <path d="M52 28 L66 52 H38 Z" fill="none" stroke="#b0136e" stroke-width="2.4" stroke-linejoin="round"/>
   <circle cx="52" cy="44" r="3" fill="#b0136e"/>
-  <text x="80" y="48" class="tit">COTA 120 — de la carpeta sites/drone a drone.francastell.com</text>
+  <text x="80" y="48" class="tit">COTA 120 — de la carpeta sites/drone a mydrone.francastell.com</text>
   <line x1="40" y1="76" x2="1360" y2="76" stroke="#13203a" stroke-width="1"/>
 
   <!-- Fila 1: código y build -->
@@ -68,7 +68,7 @@
     <text x="1120" y="180" class="tit">Worker "drone"</text>
     <text x="1120" y="210" class="txt">Solo Static Assets,</text>
     <text x="1120" y="232" class="txt">sin script ni servidor</text>
-    <text x="1120" y="262" class="mono">drone.francastell.com</text>
+    <text x="1120" y="262" class="mono">mydrone.francastell.com</text>
     <text x="1120" y="284" class="txt">Custom Domain (DNS y</text>
     <text x="1120" y="306" class="txt">certificado automáticos)</text>
   </g>

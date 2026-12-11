@@ -9,6 +9,8 @@ Versions are dates because the site deploys continuously.
 
 ### Changed
 
+- The drone site moves to `mydrone.francastell.com` (Custom Domain in
+  `sites/drone/wrangler.toml`); `drone.francastell.com` is retired.
 - `sites/drone` redesign: the page is now a drone flight animated with anime.js
   5.0.1 (take-off, captures, a scroll-driven route, Menorca, landing). New
   palette and type (Big Shoulders, B612). Details in `sites/drone/CHANGELOG.md`.

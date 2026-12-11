@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "Portfolio de fotografía aérea servido en drone.francastell.com",
+  "description": "Portfolio de fotografía aérea servido en mydrone.francastell.com",
   "engines": {
     "node": ">=22.23.4"
   },

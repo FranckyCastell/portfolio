@@ -1,6 +1,6 @@
 ---
 name: site-content
-description: Reglas de contenido, voz y claims para francastell.com, aiops.francastell.com y drone.francastell.com. Úsala antes de escribir o editar copy, proyectos, experiencia o metadatos.
+description: Reglas de contenido, voz y claims para francastell.com, aiops.francastell.com y mydrone.francastell.com. Úsala antes de escribir o editar copy, proyectos, experiencia o metadatos.
 ---
 
 # Contenido del sitio
@@ -11,7 +11,7 @@ description: Reglas de contenido, voz y claims para francastell.com, aiops.franc
 | :--- | :--- | :--- | :--- |
 | `francastell.com` | Inglés | Hiring managers, recruiters, equipos técnicos | Conseguir entrevistas |
 | `aiops.francastell.com` | Español | CTOs, heads of platform, SRE leads | Abrir una conversación comercial |
-| `drone.francastell.com` | Español, català, English | Negocios y particulares en Menorca y Barcelona, turistas | Conseguir encargos de fotografía aérea |
+| `mydrone.francastell.com` | Español, català, English | Negocios y particulares en Menorca y Barcelona, turistas | Conseguir encargos de fotografía aérea |
 
 No mezcles registros: el portfolio es una carta de presentación; la landing es una oferta de servicio. La web del dron (Cota 120) es una marca personal de fotografía: tono cercano y primera persona. Sus reglas propias están en `sites/drone/AGENTS.md`.
 

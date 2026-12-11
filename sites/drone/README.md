@@ -6,7 +6,7 @@
 
 <p align="center">
   Fotografía aérea con dron de Francesc Castell, menorquín afincado en Barcelona.<br>
-  <a href="https://drone.francastell.com">drone.francastell.com</a> · castellano, català, English
+  <a href="https://mydrone.francastell.com">mydrone.francastell.com</a> · castellano, català, English
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@ En el cuaderno, un indicador fijo con el dron muestra la telemetría de la foto 
 
 ## Arquitectura
 
-![Diagrama: el contenido de sites/drone se compila con Astro en Workers Builds, se publica como Static Assets en el Worker drone con el Custom Domain drone.francastell.com, y el formulario acaba en hola@francastell.com](docs/arquitectura.png)
+![Diagrama: el contenido de sites/drone se compila con Astro en Workers Builds, se publica como Static Assets en el Worker drone con el Custom Domain mydrone.francastell.com, y el formulario acaba en hola@francastell.com](docs/arquitectura.png)
 
 - **Estático**: no hay servidor ni base de datos. El Worker `drone` solo sirve Static Assets.
 - **Worker independiente**: no comparte despliegue con `portfolio` ni con `aiops-landing`, así que un build roto de una web no tumba las otras.

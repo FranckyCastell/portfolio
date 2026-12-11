@@ -1,5 +1,13 @@
 # Changelog
 
+## [11-12-2026] Dominio mydrone.francastell.com
+
+**Qué cambió:** El Custom Domain de `wrangler.toml` y el `site` de `astro.config.mjs` pasan de `drone.francastell.com` a `mydrone.francastell.com`. Cambia también en canonical, hreflang, sitemap, Open Graph, docs y diagrama. El Worker sigue llamándose `drone`. El dominio antiguo se retira de Cloudflare tras comprobar que el nuevo responde.
+
+**Por qué:** Lo ha pedido el propietario. El dominio antiguo tenía menos de un día y estaba en `noindex`, así que no deja enlaces rotos en buscadores.
+
+---
+
 ## [11-12-2026] Rediseño: la web como un vuelo, animada con anime.js
 
 **Qué cambió:**

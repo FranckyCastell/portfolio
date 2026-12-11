@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   // Dominio público: se usa en canonical, hreflang, sitemap y Open Graph.
-  site: 'https://drone.francastell.com',
+  site: 'https://mydrone.francastell.com',
   i18n: {
     locales: ['es', 'ca', 'en'],
     defaultLocale: 'es',

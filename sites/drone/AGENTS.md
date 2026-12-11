@@ -4,7 +4,7 @@ Contexto para agentes que trabajen en `sites/drone`. Las reglas del monorepo est
 
 ## Qué es
 
-- **Marca**: **Cota 120**, la web de fotografía aérea de Francesc Castell en `drone.francastell.com`.
+- **Marca**: **Cota 120**, la web de fotografía aérea de Francesc Castell en `mydrone.francastell.com`.
 - **Objetivo**: conseguir encargos. Por orden de prioridad: sesiones para negocios, sesiones para particulares y copias o licencias de fotos.
 - **Propietario**: es **de Menorca y vive en Barcelona**. Creció haciendo kayak por la costa y entrando en cuevas desde el agua. Vuela un **DJI Lito 1** (sensor CMOS de 1/2", hasta 48 MP, menos de 249 g, C0; datos de dji.com).
 - **Idiomas**: castellano (`/`, por defecto), catalán (`/ca/`) e inglés británico (`/en/`). El código y los comentarios van en castellano.
@@ -22,7 +22,7 @@ Contexto para agentes que trabajen en `sites/drone`. Las reglas del monorepo est
 | d3-geo / topojson-client / world-atlas | 3.1.2 / 3.1.0 / 2.0.2 | Solo en build (mapas del mundo y de Menorca) |
 | Fuentes | Big Shoulders, B612, B612 Mono, Newsreader | Fontsource, autoalojadas |
 | sharp | 0.35.6 | Imágenes y placeholders |
-| Cloudflare | Worker `drone`, Static Assets | Custom Domain `drone.francastell.com` en `wrangler.toml` |
+| Cloudflare | Worker `drone`, Static Assets | Custom Domain `mydrone.francastell.com` en `wrangler.toml` |
 
 Versiones exactas (`--save-exact`). No añadas dependencias sin una razón clara.
 

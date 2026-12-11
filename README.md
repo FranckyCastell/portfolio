@@ -7,7 +7,7 @@
 Personal site and AIOps service landing for a Cloud Engineer working on
 multi-account AWS, Terraform and AI operations.
 
-[Portfolio](https://francastell.com) · [AIOps](https://aiops.francastell.com) · [Drone](https://drone.francastell.com) · [Stack](#stack) · [Deploy](#deploy)
+[Portfolio](https://francastell.com) · [AIOps](https://aiops.francastell.com) · [Drone](https://mydrone.francastell.com) · [Stack](#stack) · [Deploy](#deploy)
 
 </div>
 
@@ -21,7 +21,7 @@ Three surfaces, one repository, three deployments:
 | :--- | :--- | :--- | :--- |
 | `francastell.com` | Hiring managers, recruiters, engineers | Show the work and get interviews | `portfolio` |
 | `aiops.francastell.com` | CTOs, platform leads, SRE leads | Explain a read-only AIOps service and open a conversation | `aiops-landing` |
-| `drone.francastell.com` | Businesses and people in Menorca and Barcelona | Aerial photography (Cota 120) in es/ca/en, get commissions | `drone` |
+| `mydrone.francastell.com` | Businesses and people in Menorca and Barcelona | Aerial photography (Cota 120) in es/ca/en, get commissions | `drone` |
 
 The portfolio is a static, editorial site: home, about, experience, projects,
 stack, contact, 404, plus dynamic `robots.txt` and `sitemap.xml`. The AIOps
@@ -96,7 +96,7 @@ deploys on its own. The drone site is documented in
 │   │   │   ├── layouts/LandingLayout.astro
 │   │   │   └── styles/global.css
 │   │   └── wrangler.toml           # declares the route in the repo
-│   └── drone/                      # Worker `drone` → drone.francastell.com
+│   └── drone/                      # Worker `drone` → mydrone.francastell.com
 │       ├── src/i18n/               # es / ca / en strings
 │       ├── src/content/vuelos/     # one .yaml + .jpg per photo
 │       ├── docs/                   # architecture diagram
@@ -147,7 +147,7 @@ Routing:
 - `francastell.com` — Workers Custom Domain on `portfolio` (dashboard).
 - `www.francastell.com` — CNAME to the apex, `301` handled by Cloudflare.
 - `aiops.francastell.com` — route declared in `sites/aiops/wrangler.toml`.
-- `drone.francastell.com` — Custom Domain declared in `sites/drone/wrangler.toml`; Cloudflare creates the DNS record and certificate on deploy.
+- `mydrone.francastell.com` — Custom Domain declared in `sites/drone/wrangler.toml`; Cloudflare creates the DNS record and certificate on deploy.
 - `francastell.com/aiops` — `301` to the subdomain, from `sites/portfolio/src/worker.ts`.
 
 See `.agents/skills/deploy-cloudflare/SKILL.md` for details and verification.

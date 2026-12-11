@@ -18,7 +18,7 @@ const TOLERANCIA_M = 50;
 async function descargar() {
   const res = await fetch('https://overpass-api.de/api/interpreter', {
     method: 'POST',
-    headers: { 'User-Agent': 'cota120-build/1.0 (drone.francastell.com)' },
+    headers: { 'User-Agent': 'cota120-build/1.0 (mydrone.francastell.com)' },
     body: new URLSearchParams({ data: CONSULTA }),
   });
   if (!res.ok) throw new Error(`Overpass respondió ${res.status}`);
