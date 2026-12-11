@@ -1,7 +1,9 @@
 ---
+// Portada: la vista en directo del dron durante el despegue.
+// La foto empieza inclinada en 3D (cámara mirando al horizonte), el dron sube, la
+// cámara baja a −90° hasta mirar recto al suelo y dispara. Todo con anime.js.
 import { Image } from 'astro:assets';
 import type { Vuelo } from '../lib/vuelos';
-import { fechaCorta, fechaISO } from '../lib/formato';
 import { textos } from '../i18n/textos';
 import type { Idioma } from '../i18n/idiomas';
 
@@ -13,84 +15,278 @@ const { vuelo, idioma } = Astro.props;
 const t = textos[idioma];
 const [abajo, arriba] = t.portada.titulo;
 const zona = [vuelo.region, vuelo.paisNombre].filter(Boolean).join(', ');
+const grados = [0, -10, -20, -30, -40, -50, -60, -70, -80, -90];
 ---
 
 <section
   id="inicio"
   aria-labelledby="titulo-portada"
-  data-hud-alt={vuelo.altura}
-  data-hud-num={`${t.vuelo} ${vuelo.numero}`}
-  data-hud-lat={vuelo.latTexto}
-  data-hud-lon={vuelo.lonTexto}
-  class="mx-auto flex max-w-[1600px] flex-col px-5 pb-10 lg:min-h-[calc(100svh-5rem)] lg:px-10"
+  data-tema="oscuro"
+  data-alt={vuelo.altura}
+  data-cam={vuelo.camara}
+  data-estados={JSON.stringify([t.hud.listo, t.hud.despegando, t.hud.camara, t.hud.enVuelo])}
+  class="portada relative isolate h-svh min-h-[600px] overflow-hidden bg-abismo text-cal"
 >
-  <div class="grid gap-6 pt-8 pb-8 lg:grid-cols-12 lg:items-end lg:gap-10 lg:pt-12 lg:pb-10">
-    <div class="lg:col-span-8">
-      <p class="telemetria text-pizarra">{t.portada.lema}</p>
-      <!-- Del nivel del mar (apagado) a los 120 m (tinta): la misma subida que hace el altímetro. -->
-      <h1 id="titulo-portada" class="titular mt-4 text-[clamp(2.1rem,4.25vw,4.6rem)] text-pretty">
-        <span class="block text-pizarra">{abajo}</span>
-        <span class="block">{arriba}</span>
-      </h1>
-    </div>
-    <div class="lg:col-span-4 lg:pb-1">
-      <p class="max-w-[42ch] text-pretty text-pizarra lg:text-lg/relaxed">{t.portada.intro}</p>
-      <div class="mt-6 flex flex-wrap gap-3">
-        <a
-          href="#cuaderno"
-          class="rounded-full bg-tinta px-5 py-3 font-mono text-xs tracking-wide text-bruma uppercase transition-colors [font-stretch:87.5%] hover:bg-magenta"
-        >
-          {t.portada.verVuelos}
-        </a>
-        <a
-          href="#contacto"
-          class="rounded-full border border-tinta/35 px-5 py-3 font-mono text-xs tracking-wide uppercase transition-colors [font-stretch:87.5%] hover:border-tinta"
-        >
-          {t.nav.contacto}
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <figure class="flex flex-col lg:flex-1">
-    <div class="relative aspect-[4/5] overflow-hidden bg-noche sm:aspect-[16/10] lg:aspect-auto lg:min-h-[48svh] lg:flex-1">
+  <!-- Escena: cielo, plano del suelo (la foto) y bruma del horizonte -->
+  <div class="escena absolute inset-0">
+    <div class="cielo absolute inset-0" aria-hidden="true"></div>
+    <div class="plano absolute" data-plano>
       <Image
         src={vuelo.foto}
         alt={vuelo.alt}
         lang={vuelo.altIdioma}
         widths={[640, 960, 1280, 1680, 2100, 2400]}
-        sizes="(min-width: 1024px) calc(100vw - 10.5rem), 100vw"
+        sizes="100vw"
         loading="eager"
         fetchpriority="high"
-        class="absolute inset-0 size-full animate-despegue object-cover"
+        class="foto-portada size-full object-cover"
         style={`object-position:${vuelo.foco}`}
       />
     </div>
-    <figcaption class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 pt-3">
-      <p>
-        <span class="toponimo text-xl">{vuelo.lugar}</span><span class="text-pizarra">{`, ${zona}`}</span>
-      </p>
-      <p class="telemetria text-pizarra">
-        {`${t.vuelo} ${vuelo.numero} · ${vuelo.latTexto} ${vuelo.lonTexto} · `}<span data-contador={vuelo.altura}
-          >{vuelo.altura}</span
-        ><span class="normal-case">{' m'}</span>{' · '}<time datetime={fechaISO(vuelo.fecha)}>{fechaCorta(vuelo.fecha)}</time>
-      </p>
-    </figcaption>
-  </figure>
+    <div class="bruma absolute inset-0" data-bruma aria-hidden="true"></div>
+  </div>
+  <div class="velo absolute inset-0" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute inset-0 bg-white opacity-0" data-flash aria-hidden="true"></div>
+
+  <!-- HUD: decorativo; los mismos datos están en texto en el pie de la portada -->
+  <div class="hud pointer-events-none absolute inset-x-3 top-[4.75rem] bottom-3 sm:inset-x-5 lg:inset-x-8 lg:bottom-6" aria-hidden="true" data-intro>
+    <span class="esquina top-0 left-0 border-t border-l"></span>
+    <span class="esquina top-0 right-0 border-t border-r"></span>
+    <span class="esquina bottom-0 left-0 border-b border-l"></span>
+    <span class="esquina right-0 bottom-0 border-r border-b"></span>
+
+    <p class="telemetria absolute top-3 left-4 flex items-center gap-2 text-cal">
+      <span class="punto-rec size-2 rounded-full bg-baliza"></span>
+      <span data-estado>{t.hud.enVuelo}</span>
+    </p>
+    <p class="absolute top-2.5 right-4 hidden text-right sm:block">
+      <span class="toponimo block text-lg text-cal">{vuelo.lugar}</span>
+      <span class="telemetria block text-niebla">{zona} · {vuelo.latTexto} {vuelo.lonTexto}</span>
+    </p>
+
+    <!-- Horizonte artificial: sale del encuadre a medida que la cámara baja -->
+    <div class="horizonte absolute inset-x-[8%] top-1/2" data-horizonte>
+      <div class="flex items-center gap-3">
+        <span class="h-px flex-1 bg-cal/60"></span>
+        <span class="telemetria text-cal/70">0°</span>
+        <span class="h-px w-[18%] bg-transparent"></span>
+        <span class="telemetria text-cal/70">0°</span>
+        <span class="h-px flex-1 bg-cal/60"></span>
+      </div>
+    </div>
+
+    <!-- Retícula central -->
+    <svg class="mira absolute top-[38%] left-1/2 size-16 max-sm:hidden -translate-x-1/2 -translate-y-1/2 text-cal" viewBox="0 0 64 64" data-mira>
+      <path d="M4 18V4h14M46 4h14v14M60 46v14H46M18 60H4V46" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+      <path d="M32 24v5M32 35v5M24 32h5M35 32h5" stroke="currentColor" stroke-width="1.5"></path>
+    </svg>
+
+    <!-- Escala de la cámara (gimbal): de 0° a −90° -->
+    <div class="absolute top-1/2 right-4 hidden h-[38%] -translate-y-1/2 md:block">
+      <div class="relative h-full w-12">
+        {
+          grados.map((g) => (
+            <span class="absolute right-0 flex items-center gap-1.5" style={`top:${(-g / 90) * 100}%;transform:translateY(-50%)`}>
+              {g % 30 === 0 && <span class="telemetria text-[10px] text-cal/60">{g === 0 ? '0' : `−${-g}`}</span>}
+              <span class:list={['h-px bg-cal/50', g % 30 === 0 ? 'w-3' : 'w-1.5']} />
+            </span>
+          ))
+        }
+        <span class="marcador-cam absolute right-4 size-0 border-y-[5px] border-r-0 border-l-[8px] border-y-transparent border-l-baliza" data-marcador-cam style="top:100%;transform:translateY(-50%)"></span>
+      </div>
+    </div>
+
+    <!-- Telemetría inferior -->
+    <dl class="telemetria absolute right-4 bottom-3 left-4 flex flex-wrap items-end justify-end gap-x-6 gap-y-1 text-cal sm:justify-between">
+      <div class="hidden sm:block"><dt class="inline text-niebla">{`${t.vuelo} `}</dt><dd class="inline">{vuelo.numero}</dd></div>
+      <div class="flex gap-x-6">
+        <div><dt class="inline text-niebla">{`${t.hud.alt} `}</dt><dd class="inline"><span data-t-alt>{vuelo.altura.toFixed(1)}</span><span class="normal-case">{' m'}</span></dd></div>
+        <div><dt class="inline text-niebla">{`${t.hud.vs} `}</dt><dd class="inline"><span data-t-vs>0.0</span><span class="normal-case">{' m/s'}</span></dd></div>
+        <div><dt class="inline text-niebla">{`${t.hud.cam} `}</dt><dd class="inline"><span data-t-cam>{vuelo.camara}</span>°</dd></div>
+      </div>
+    </dl>
+  </div>
+
+  <!-- Contenido -->
+  <div class="relative z-10 mx-auto flex h-full max-w-[1600px] flex-col justify-end px-6 pb-16 sm:px-9 sm:pb-20 lg:px-14 lg:pb-24">
+    <p class="telemetria text-cala" data-intro data-texto>{t.portada.lema}</p>
+    <h1 id="titulo-portada" class="titular mt-4 max-w-[14ch] text-[clamp(3.1rem,8.2vw,9.25rem)] sm:max-w-none">
+      <span class="linea -mt-[0.24em] block overflow-hidden pt-[0.24em] pb-[0.04em]"><span class="block text-cala" data-linea>{abajo}</span></span>
+      <span class="linea -mt-[0.24em] block overflow-hidden pt-[0.24em] pb-[0.04em]"><span class="block" data-linea>{arriba}</span></span>
+    </h1>
+    <div class="mt-6 grid gap-6 lg:grid-cols-12 lg:items-end">
+      <p class="max-w-[52ch] text-pretty text-cal/80 lg:col-span-6 lg:text-lg/relaxed" data-intro data-texto>{t.portada.intro}</p>
+      <div class="flex flex-wrap gap-3 lg:col-span-6 lg:justify-end" data-intro data-texto>
+        <a href="#cuaderno" class="boton bg-baliza text-abismo hover:bg-cal">{t.portada.verVuelos}</a>
+        <a href="#contacto" class="boton border border-cal/40 text-cal hover:border-cal">{t.nav.contacto}</a>
+      </div>
+    </div>
+    <p class="sr-only">{`${vuelo.lugar}, ${zona}. ${t.vuelo} ${vuelo.numero}, ${vuelo.altura} m.`}</p>
+  </div>
 </section>
 
+<style>
+  .escena {
+    perspective: 900px;
+    perspective-origin: 50% 34%;
+  }
+  .cielo {
+    background: linear-gradient(to bottom, #8fb3c0 0%, #c9dde1 38%, #dfe9e8 52%, #cfdcda 100%);
+  }
+  /* El plano es algo mayor que la pantalla para que al moverlo no se vean los bordes. */
+  .plano {
+    inset: -5% -4%;
+    transform-origin: 50% 100%;
+    will-change: transform;
+  }
+  .bruma {
+    background: linear-gradient(to bottom, #c9dde1 0%, #dfe9e8 26%, rgb(223 233 232 / 0.85) 31%, rgb(223 233 232 / 0) 48%);
+    opacity: 0;
+  }
+  .velo {
+    background:
+      linear-gradient(to top, rgb(6 18 25 / 0.95) 0%, rgb(6 18 25 / 0.8) 30%, rgb(6 18 25 / 0.4) 58%, rgb(6 18 25 / 0) 82%),
+      linear-gradient(to bottom, rgb(6 18 25 / 0.72) 0%, rgb(6 18 25 / 0.3) 16%, rgb(6 18 25 / 0) 30%);
+  }
+  /* El texto de la portada y el HUD se leen sobre cualquier foto, como en la pantalla del mando. */
+  .portada h1,
+  .portada [data-texto] {
+    text-shadow: 0 1px 14px rgb(6 18 25 / 0.45);
+  }
+  .hud {
+    text-shadow:
+      0 1px 2px rgb(0 0 0 / 0.7),
+      0 0 10px rgb(0 0 0 / 0.35);
+  }
+  .hud .esquina,
+  .hud svg {
+    filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.55));
+  }
+  .esquina {
+    position: absolute;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-color: rgb(242 243 239 / 0.75);
+  }
+  .horizonte {
+    opacity: 0;
+  }
+  .punto-rec {
+    box-shadow: 0 0 0 4px rgb(255 107 44 / 0.25);
+  }
+  /*
+    Estado inicial del despegue (solo con .intro: hay JS y movimiento permitido).
+    Si el script de la animación no llegara a ejecutarse, los "rescate-*" dejan la
+    portada en su estado final a los 10 s.
+  */
+  :global(.intro) .plano {
+    transform: rotateX(68deg) scale(2.2);
+    animation: rescate-plano 0s 10s forwards;
+  }
+  :global(.intro) .bruma,
+  :global(.intro) .horizonte {
+    opacity: 1;
+    animation: rescate-ocultar 0s 10s forwards;
+  }
+  :global(.intro) [data-linea] {
+    transform: translateY(105%);
+    animation: rescate-plano 0s 10s forwards;
+  }
+  @keyframes rescate-plano {
+    to {
+      transform: none;
+    }
+  }
+  @keyframes rescate-ocultar {
+    to {
+      opacity: 0;
+    }
+  }
+</style>
+
 <script>
-  // La altura del pie de foto sube a la vez que la imagen se abre (el "despegue").
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll<HTMLElement>('[data-contador]').forEach((el) => {
-      const destino = Number(el.dataset.contador);
-      const t0 = performance.now();
-      const paso = (t: number) => {
-        const p = Math.min(1, (t - t0) / 2400);
-        el.textContent = String(Math.round(destino * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(paso);
-      };
-      requestAnimationFrame(paso);
+  import { createTimeline, animate, onScroll, createAnimatable, stagger } from 'animejs';
+  import { reducido } from '../scripts/movimiento';
+
+  const portada = document.querySelector<HTMLElement>('.portada');
+
+  if (portada && !reducido) {
+    const alt = Number(portada.dataset.alt ?? 100);
+    const cam = Number(portada.dataset.cam ?? -90);
+    const estados: string[] = JSON.parse(portada.dataset.estados ?? '[]');
+    const q = <T extends Element = HTMLElement>(s: string) => portada.querySelector<T>(s)!;
+    const plano = q('[data-plano]');
+    const estado = q('[data-estado]');
+    const tAlt = q('[data-t-alt]');
+    const tVs = q('[data-t-vs]');
+    const tCam = q('[data-t-cam]');
+    const foto = q<HTMLImageElement>('.foto-portada');
+    const fijarEstado = (i: number) => () => (estado.textContent = estados[i] ?? '');
+
+    // Valores de partida en pantalla
+    fijarEstado(0)();
+    tAlt.textContent = '0.0';
+    tCam.textContent = '0';
+
+    const subida = { alt: 0, vs: 0, cam: 0 };
+    const pintar = () => {
+      tAlt.textContent = subida.alt.toFixed(1);
+      tVs.textContent = subida.vs.toFixed(1);
+      tCam.textContent = subida.cam === 0 ? '0' : `−${Math.abs(Math.round(subida.cam))}`;
+    };
+
+    const tl = createTimeline({ autoplay: false, defaults: { ease: 'inOutSine' } })
+      .add(portada.querySelectorAll('.hud[data-intro]'), { opacity: [0, 1], duration: 500, ease: 'outQuad' }, 0)
+      .add(portada.querySelectorAll('.esquina'), { scale: [1.6, 1], duration: 700, ease: 'outExpo' }, 0)
+      .add(portada.querySelector('[data-horizonte]')!, { opacity: [0, 1], duration: 400 }, 150)
+      .call(fijarEstado(1), 650)
+      // 1. Despega: el suelo se aleja (la foto se encoge) con la cámara aún al horizonte.
+      .add(plano, { scale: [2.2, 1.45], duration: 2100, ease: 'inOutQuad' }, 650)
+      .add(subida, { alt, duration: 2100, ease: 'inOutQuad', onUpdate: pintar }, 650)
+      .add(subida, { vs: [{ to: 4.8, duration: 700, ease: 'outQuad' }, { to: 0, duration: 1400, ease: 'inQuad' }], onUpdate: pintar }, 650)
+      .call(fijarEstado(2), 2250)
+      // 2. Baja la cámara a −90°: el plano se aplana y el horizonte sale por arriba.
+      .add(plano, { rotateX: [68, 0], scale: [1.45, 1], duration: 1500, ease: 'inOutCubic' }, 2250)
+      .add(subida, { cam, duration: 1500, ease: 'inOutCubic', onUpdate: pintar }, 2250)
+      .add(portada.querySelector('[data-marcador-cam]')!, { top: ['0%', `${(Math.abs(cam) / 90) * 100}%`], duration: 1500, ease: 'inOutCubic' }, 2250)
+      .add(portada.querySelector('[data-horizonte]')!, { y: ['0vh', '-60vh'], opacity: [1, 0], duration: 1300, ease: 'inCubic' }, 2250)
+      .add(portada.querySelector('[data-bruma]')!, { opacity: [1, 0], duration: 1100, ease: 'inQuad' }, 2400)
+      // 3. Encuadre fijado y disparo.
+      .add(portada.querySelector('[data-mira]')!, { scale: [1.5, 1], opacity: [0.4, 1], duration: 500, ease: 'outBack' }, 3600)
+      .add(portada.querySelector('[data-flash]')!, { opacity: [0, 0.55, 0], duration: 380, ease: 'outQuad' }, 3750)
+      .call(fijarEstado(3), 3750)
+      // Texto
+      .add(portada.querySelectorAll('[data-linea]'), { y: ['105%', '0%'], duration: 1100, delay: stagger(180), ease: 'outExpo' }, 2600)
+      .add(portada.querySelectorAll('[data-texto]'), { opacity: [0, 1], y: [18, 0], duration: 900, delay: stagger(120), ease: 'outExpo' }, 2900);
+
+    // Cualquier gesto durante la intro la acelera: nadie debería esperar.
+    const acelerar = () => {
+      tl.speed = 3.5;
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => removeEventListener(ev, acelerar));
+    };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, acelerar, { passive: true, once: true }));
+
+    // Empieza cuando la foto está decodificada, para no animar un hueco.
+    const arrancar = () => tl.play();
+    (foto.complete ? Promise.resolve() : foto.decode().catch(() => undefined)).then(arrancar);
+
+    // Al salir de la portada, la foto se sigue alejando un poco (el dron sigue subiendo).
+    animate(foto, {
+      y: ['0%', '10%'],
+      scale: [1, 0.96],
+      ease: 'linear',
+      autoplay: onScroll({ target: portada, enter: 'top top', leave: 'top bottom', sync: 0.25 }),
     });
+
+    // Deriva suave con el ratón, como un dron en estacionario con algo de viento.
+    if (matchMedia('(pointer: fine)').matches) {
+      const deriva = createAnimatable(foto, { x: 1400, rotate: 1400, ease: 'outQuad' });
+      portada.addEventListener('pointermove', (e) => {
+        const r = portada.getBoundingClientRect();
+        const dx = (e.clientX - r.left) / r.width - 0.5;
+        deriva.x(dx * -18);
+        deriva.rotate(dx * 0.6);
+      });
+    }
   }
 </script>

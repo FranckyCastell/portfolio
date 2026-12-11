@@ -1,0 +1,108 @@
+---
+// Indicador fijo abajo a la izquierda con la telemetría de la foto del cuaderno que
+// está en pantalla: altura, número de vuelo y posición. Solo aparece en el cuaderno
+// (el resto de secciones tiene su propio instrumento). Es decorativo (aria-hidden).
+import Dron from './Dron.astro';
+import { textos } from '../i18n/textos';
+import type { Idioma } from '../i18n/idiomas';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = textos[idioma].hud;
+---
+
+<aside
+  data-telemetria
+  data-en-vuelo={t.enVuelo}
+  aria-hidden="true"
+  class="telemetria-chip pointer-events-none fixed bottom-4 left-4 z-30 hidden items-center gap-3 rounded-full border border-cal/15 bg-abismo/85 py-2 pr-5 pl-2 text-cal opacity-0 backdrop-blur-md lg:flex"
+>
+  <Dron class="size-9 text-cal" />
+  <div class="min-w-[11.5rem]">
+    <p class="telemetria flex items-baseline justify-between gap-4">
+      <span><span class="text-niebla">{`${t.alt} `}</span><span data-c-alt class="text-[0.95rem] font-bold">000</span><span class="normal-case">{' m'}</span></span>
+      <span class="text-cala">{t.enVuelo}</span>
+    </p>
+    <div class="relative mt-1.5 h-1 rounded-full bg-cal/15">
+      <span data-c-barra class="absolute inset-y-0 left-0 w-full origin-left scale-x-0 rounded-full bg-cala"></span>
+      <span class="absolute -top-1 right-0 h-3 w-px bg-baliza" title="120 m"></span>
+    </div>
+    <p class="telemetria mt-1 text-niebla" data-c-linea>&nbsp;</p>
+  </div>
+</aside>
+
+<script>
+  import { animate } from 'animejs';
+  import { reducido, girarHelices } from '../scripts/movimiento';
+
+  const TECHO = 120;
+  const chip = document.querySelector<HTMLElement>('[data-telemetria]');
+
+  if (chip) {
+    const q = (s: string) => chip.querySelector<HTMLElement>(s)!;
+    const alt = q('[data-c-alt]');
+    const barra = q('[data-c-barra]');
+    const linea = q('[data-c-linea]');
+    const objetivos = [...document.querySelectorAll<HTMLElement>('[data-captura]')];
+    girarHelices(chip);
+    let visible = false;
+    let activo: HTMLElement | null = null;
+    const altura = { v: 0 };
+
+    const pintar = () => {
+      alt.textContent = String(Math.round(altura.v)).padStart(3, '0');
+      barra.style.transform = `scaleX(${Math.min(altura.v, TECHO) / TECHO})`;
+    };
+
+    const fijar = (el: HTMLElement) => {
+      const destino = Number(el.dataset.hudAlt ?? 0);
+      const posicion = [el.dataset.hudLat, el.dataset.hudLon].filter(Boolean).join(' ');
+      linea.textContent = [el.dataset.hudNum, posicion].filter(Boolean).join(' · ') || '\u00a0';
+      if (reducido) {
+        altura.v = destino;
+        pintar();
+        return;
+      }
+      animate(altura, { v: destino, duration: 900, ease: 'outExpo', onUpdate: pintar });
+    };
+
+    const mostrar = (si: boolean) => {
+      if (si === visible) return;
+      visible = si;
+      if (reducido) chip.style.opacity = si ? '1' : '0';
+      else animate(chip, { opacity: si ? 1 : 0, y: si ? [16, 0] : [0, 16], duration: 500, ease: 'outExpo' });
+    };
+
+    let pendiente = false;
+    const evaluar = () => {
+      pendiente = false;
+      const centro = innerHeight / 2;
+      let mejor: HTMLElement | null = null;
+      let distancia = Infinity;
+      for (const el of objetivos) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom <= 0 || r.top >= innerHeight) continue;
+        const d = r.top > centro ? r.top - centro : r.bottom < centro ? centro - r.bottom : 0;
+        if (d < distancia) (distancia = d), (mejor = el);
+      }
+      // Visible solo con una foto cerca del centro de la pantalla.
+      mostrar(mejor !== null && distancia < innerHeight * 0.3);
+      if (mejor && mejor !== activo) {
+        activo = mejor;
+        fijar(mejor);
+      }
+    };
+    addEventListener(
+      'scroll',
+      () => {
+        if (pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(evaluar);
+      },
+      { passive: true },
+    );
+    evaluar();
+  }
+</script>

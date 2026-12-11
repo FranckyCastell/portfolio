@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/favicon.svg" width="72" height="72" alt="Logotipo de Cota 120: vértice geodésico magenta sobre fondo azul marino">
+  <img src="public/favicon.svg" width="72" height="72" alt="Logotipo de Cota 120: vértice geodésico naranja sobre fondo azul abismo">
 </p>
 
 <h1 align="center">Cota 120</h1>
@@ -12,16 +12,24 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Astro-7.5-13203a?logo=astro&logoColor=white" alt="Astro 7.5">
   <img src="https://img.shields.io/badge/Tailwind_CSS-4.3-13203a?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4.3">
+  <img src="https://img.shields.io/badge/anime.js-5.0-13203a" alt="anime.js 5.0">
   <img src="https://img.shields.io/badge/Cloudflare-Workers-13203a?logo=cloudflare&logoColor=white" alt="Cloudflare Workers">
 </p>
 
 Web de una sola página para enseñar las fotos y conseguir encargos: sesiones para negocios (alojamientos, restaurantes, empresas de kayak o barcos, inmobiliarias), sesiones para particulares y copias o licencias de las fotos. El nombre viene de los 120 m de altura máxima de la categoría abierta en la UE. El titular de la portada cuenta la historia: «Crecí a ras de agua. Ahora vuelo a 120 metros.»
 
-- **Cuaderno de vuelo**: galería sin recortes con visor a pantalla completa.
-- **Altímetro**: instrumento fijo que sube con la foto que está en pantalla y vuelve a 0 m («a ras de agua») en el contacto.
-- **Mapa de vuelos**: SVG generado en build con la ruta entre vuelos.
-- **Encargos**: tres servicios y cómo funciona un encargo, conectados al formulario.
-- **Tres idiomas**: `/` en castellano, `/ca/` en catalán y `/en/` en inglés.
+La página es un vuelo completo, animado con anime.js:
+
+| Sección | Qué pasa |
+| --- | --- |
+| **Despegue** (portada) | Vista del dron con su HUD. La foto empieza inclinada en 3D, como si la cámara mirara al horizonte. El dron sube, la cámara baja de 0° a −90° hasta mirar recto al suelo y dispara |
+| **Cuaderno de vuelo** | Cada foto entra como una captura: se abre el encuadre, la imagen se aleja, cuenta la altitud y hay un destello. Visor a pantalla completa |
+| **La ruta** | Mapa fijo mientras haces scroll. El dron vuela de un vuelo al siguiente y marca el tramo y los kilómetros en línea recta |
+| **Encargos** | Dibujos vistos desde arriba que se trazan solos y una checklist que se marca paso a paso |
+| **Quién vuela** | Menorca con su costa real (OpenStreetMap). La costa se dibuja y el agua poco profunda se extiende alrededor |
+| **Contacto** | El aterrizaje: el dron baja a la plataforma y para las hélices |
+
+En el cuaderno, un indicador fijo con el dron muestra la telemetría de la foto que tienes delante (desde 1024 px de ancho). Hay tres idiomas: `/` en castellano, `/ca/` en catalán y `/en/` en inglés.
 
 ## Arquitectura
 
@@ -31,6 +39,8 @@ Web de una sola página para enseñar las fotos y conseguir encargos: sesiones p
 - **Worker independiente**: no comparte despliegue con `portfolio` ni con `aiops-landing`, así que un build roto de una web no tumba las otras.
 - **Idiomas**: Astro i18n con `prefixDefaultLocale: false`. Los textos están en `src/i18n/textos.ts`. Los nombres de lugar no se traducen y los de país salen de `Intl.DisplayNames`.
 - **Imágenes**: `astro:assets` + sharp generan WebP en varios tamaños y **eliminan el EXIF/GPS** de las fotos del dron.
+- **Animación**: anime.js 5. Junto con el resto de scripts suma unos 36 KB comprimidos. Sin JavaScript, o con `prefers-reduced-motion`, todo se ve en su estado final: no se oculta nada.
+- **Mapas en build**: d3-geo dibuja el mundo (`world-atlas`) y Menorca (`src/data/menorca.json`, generado desde OpenStreetMap). El navegador no descarga ninguna librería de mapas.
 - **Contacto**: `hola@francastell.com` ya existe en Cloudflare Email Routing. Con `formEndpoint` vacío, el formulario abre la app de correo del visitante.
 - **Dominio**: `[[routes]]` con `custom_domain = true` en `wrangler.toml`. En el primer despliegue, Cloudflare crea el registro DNS y el certificado.
 
@@ -53,6 +63,7 @@ Desde `sites/drone/`:
 | `npm run check` | Comprueba tipos y plantillas |
 | `npx wrangler dev` | Sirve `dist/` como lo hará Cloudflare (404 por idioma, cabeceras) |
 | `npm run placeholders` | Regenera las ilustraciones de ejemplo |
+| `npm run menorca` | Vuelve a descargar y simplificar la costa de Menorca desde OpenStreetMap |
 
 ## Configuración
 
@@ -79,6 +90,7 @@ Desde `sites/drone/`:
    lat: 39.94
    lon: 3.94
    altura: 90              # metros sobre el punto de despegue
+   camara: -90             # opcional: inclinación de la cámara (−90 = recto abajo)
    foto: ./cala-macarella.jpg
    descripcion:
      es: Agua turquesa entre pinos y roca caliza, vista desde arriba.
@@ -96,12 +108,13 @@ Desde `sites/drone/`:
 | `fecha` | Sí | `AAAA-MM-DD`. Ordena el cuaderno y la ruta del mapa |
 | `lat`, `lon` | Sí | Grados decimales. En la web se redondean al minuto (≈1,8 km) |
 | `altura` | Sí | Metros. El altímetro llega hasta 120 |
+| `camara` | No | Grados de −90 (recto abajo, por defecto) a 30. Sale en la ficha y en el HUD |
 | `descripcion.es` | Sí | Texto alternativo. Si falta `ca` o `en`, se usa el castellano |
 | `foco` | No | `object-position` de CSS. Por defecto `50% 50%` |
 | `destacada`, `ejemplo` | No | Portada / ilustración de ejemplo |
 
 > [!TIP]
-> Las fotos DJI guardan la posición y la altura relativa: `exiftool -n -GPSLatitude -GPSLongitude -RelativeAltitude foto.jpg`.
+> Las fotos DJI guardan la posición, la altura relativa y el ángulo de la cámara: `exiftool -n -GPSLatitude -GPSLongitude -RelativeAltitude -GimbalPitchDegree foto.jpg`.
 
 > [!WARNING]
 > Pon las fotos siempre en `src/`, nunca en `public/`: lo que hay en `public/` se publica tal cual, con el GPS exacto.
@@ -114,18 +127,28 @@ sites/drone/
 ├── wrangler.toml           # Worker "drone" + Custom Domain
 ├── docs/                   # Diagrama (SVG fuente + PNG)
 ├── public/                 # favicon y _headers
-├── scripts/placeholders.mjs
+├── scripts/                # placeholders.mjs y menorca.mjs
 └── src/
     ├── config.ts           # contacto e indexación
     ├── content.config.ts   # esquema de "vuelos"
     ├── content/vuelos/     # .yaml + .jpg por vuelo
+    ├── data/menorca.json   # costa de Menorca simplificada (OSM, ODbL)
     ├── i18n/               # idiomas.ts y textos.ts
-    ├── components/         # Inicio (página completa), Portada, Cuaderno, Visor, Mapa…
-    ├── layouts/Base.astro  # <head>, hreflang, Open Graph
+    ├── components/         # Inicio, Portada, Cuaderno, Ruta, Encargos, SobreMi, Contacto, Dron…
+    ├── scripts/            # utilidades de anime.js (hélices, contadores, titulares)
+    ├── layouts/Base.astro  # <head>, hreflang, Open Graph, preparación del despegue
     ├── lib/                # vuelos y formatos de telemetría
     ├── pages/              # index, ca/, en/, 404 por idioma, robots y sitemap
     └── styles/global.css   # tokens de diseño
 ```
+
+## Diseño
+
+La web es un vuelo. Las secciones «en el aire» (despegue, cuaderno, ruta) van en `abismo` #061219, como la pantalla del dron. Las secciones «en tierra» (encargos, quién vuela, contacto) van en `cal` #f2f3ef. Los colores de acento son tres: el turquesa de las calas de Menorca (`cala` #2fd1c1), el naranja de una baliza de seguridad (`baliza` #ff6b2c) y la piedra de marès (`mares` #d8b27a). Las tipografías:
+
+- **Big Shoulders**, condensada y en mayúsculas, para los titulares.
+- **B612**, la tipografía que Airbus diseñó para las pantallas de cabina, para el texto y la telemetría.
+- **Newsreader** en cursiva para los nombres de lugar.
 
 ## Publicar
 

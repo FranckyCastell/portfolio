@@ -12,13 +12,16 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "placeholders": "node scripts/placeholders.mjs"
+    "placeholders": "node scripts/placeholders.mjs",
+    "menorca": "node scripts/menorca.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "5.3.1",
-    "@fontsource-variable/martian-mono": "5.3.1",
+    "@fontsource-variable/big-shoulders": "5.3.1",
     "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource/b612": "5.3.1",
+    "@fontsource/b612-mono": "5.3.1",
     "@tailwindcss/vite": "4.3.5",
+    "animejs": "5.0.1",
     "astro": "7.5.0",
     "d3-geo": "3.1.2",
     "tailwindcss": "4.3.5",

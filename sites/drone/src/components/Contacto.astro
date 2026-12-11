@@ -1,4 +1,7 @@
 ---
+// Contacto: el aterrizaje. El dron baja hasta la plataforma (visto desde arriba, se
+// hace pequeño y su sombra se le acerca), toca el suelo y para las hélices.
+import Dron from './Dron.astro';
 import { contacto } from '../config';
 import { textos, type Motivo } from '../i18n/textos';
 import type { Idioma } from '../i18n/idiomas';
@@ -8,6 +11,7 @@ interface Props {
 }
 const { idioma } = Astro.props;
 const t = textos[idioma].contacto;
+const hud = textos[idioma].hud;
 
 const conServicio = contacto.formEndpoint.trim() !== '';
 const accion = conServicio ? contacto.formEndpoint : `mailto:${contacto.email}`;
@@ -15,34 +19,51 @@ const textoBoton = conServicio ? t.enviar : t.abrirCorreo;
 const conInstagram = contacto.instagram.url.trim() !== '' && contacto.instagram.usuario.trim() !== '';
 const motivos = Object.entries(t.motivos) as [Motivo, string][];
 
-const etiqueta = 'telemetria text-bruma/60';
+const etiqueta = 'telemetria text-piedra';
 const campo =
-  'mt-2 block w-full rounded-none border-0 border-b border-bruma/25 bg-transparent px-0 py-2.5 text-lg text-bruma placeholder:text-bruma/35 transition-colors hover:border-bruma/50 focus:border-magenta-claro';
-const enlace = 'mt-1 inline-block text-xl underline decoration-bruma/30 underline-offset-[6px] hover:decoration-magenta-claro';
+  'mt-2 block w-full rounded-none border-0 border-b border-tinta/25 bg-transparent px-0 py-2.5 text-lg text-tinta placeholder:text-piedra/70 transition-colors hover:border-tinta/50 focus:border-cala-hondo';
+const enlace = 'mt-1 inline-block text-xl underline decoration-tinta/25 underline-offset-[6px] hover:decoration-cala-hondo';
 ---
 
 <section
   id="contacto"
   aria-labelledby="titulo-contacto"
-  class="oscuro bg-noche text-bruma"
-  data-hud-alt="0"
-  data-hud-num={t.suelo}
-  data-hud-oscuro
+  data-tema="claro"
+  class="bg-cal text-tinta"
 >
-  <div class="mx-auto grid max-w-[1600px] gap-14 px-5 py-24 lg:grid-cols-12 lg:gap-10 lg:px-10 lg:py-36">
+  <div class="mx-auto grid max-w-[1600px] gap-14 border-t border-tinta px-5 pt-10 pb-24 lg:grid-cols-12 lg:gap-10 lg:px-10 lg:pb-36">
     <div class="lg:col-span-5">
-      <p class="telemetria text-magenta-claro">{`${t.suelo} · 0 `}<span class="normal-case">m</span></p>
-      <h2 id="titulo-contacto" class="titular mt-4 text-[clamp(2.6rem,6vw,5.5rem)]">{t.titulo}</h2>
-      <p class="mt-6 max-w-[40ch] text-pretty text-bruma/70 lg:text-lg/relaxed">{t.intro}</p>
+      <!-- Plataforma de aterrizaje (decorativa) -->
+      <div class="flex items-center gap-6" aria-hidden="true">
+        <svg viewBox="-60 -60 120 120" class="size-32 shrink-0 sm:size-40" data-plataforma>
+          <circle r="56" fill="none" stroke="var(--color-tinta)" stroke-opacity="0.2" stroke-dasharray="2 6"></circle>
+          <circle r="44" fill="var(--color-cal-2)" stroke="var(--color-baliza)" stroke-width="3" data-anillo></circle>
+          <path d="M-14 -20v40M14 -20v40M-14 0h28" stroke="var(--color-tinta)" stroke-width="5" stroke-linecap="square" opacity="0.85"></path>
+          <g data-sombra opacity="0.3">
+            <g class="gira"><Dron suelto={false} tam={44} class="text-tinta" /></g>
+          </g>
+          <g data-dron-aterriza class="gira text-abismo">
+            <Dron suelto={false} tam={44} />
+          </g>
+        </svg>
+        <p class="telemetria leading-relaxed">
+          <span class="block text-cala-hondo">{t.aterrizaje}</span>
+          <span class="block">{`${hud.alt} `}<span data-a-alt>000</span><span class="normal-case">{' m'}</span></span>
+          <span class="block text-piedra" data-a-estado>{hud.enTierra}</span>
+        </p>
+      </div>
+
+      <h2 id="titulo-contacto" class="titular mt-10 text-[clamp(3.2rem,7vw,7rem)]" data-titulo>{t.titulo}</h2>
+      <p class="mt-6 max-w-[40ch] text-pretty text-piedra lg:text-lg/relaxed">{t.intro}</p>
       <ul class="mt-10 space-y-4">
         <li>
-          <span class="telemetria block text-bruma/50">{t.correo}</span>
+          <span class="telemetria block text-piedra">{t.correo}</span>
           <a href={`mailto:${contacto.email}`} class={enlace}>{contacto.email}</a>
         </li>
         {
           conInstagram && (
             <li>
-              <span class="telemetria block text-bruma/50">Instagram</span>
+              <span class="telemetria block text-piedra">Instagram</span>
               <a href={contacto.instagram.url} rel="me noopener" target="_blank" class={enlace}>
                 {contacto.instagram.usuario}
                 <span class="sr-only">{` ${t.nuevaPestana}`}</span>
@@ -55,7 +76,7 @@ const enlace = 'mt-1 inline-block text-xl underline decoration-bruma/30 underlin
 
     <form
       id="formulario"
-      class="lg:col-span-6 lg:col-start-7"
+      class="lg:col-span-6 lg:col-start-7 lg:pt-6"
       action={accion}
       method="post"
       enctype={conServicio ? undefined : 'text/plain'}
@@ -100,13 +121,10 @@ const enlace = 'mt-1 inline-block text-xl underline decoration-bruma/30 underlin
       </div>
 
       <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <button
-          type="submit"
-          class="rounded-full bg-magenta-claro px-6 py-3.5 font-mono text-xs tracking-wide text-noche uppercase transition-colors [font-stretch:87.5%] hover:bg-bruma disabled:opacity-60"
-        >
+        <button type="submit" class="boton bg-baliza text-abismo hover:bg-tinta hover:text-cal disabled:opacity-60">
           {textoBoton}
         </button>
-        <p data-estado role="status" aria-live="polite" class="text-sm text-bruma/75"></p>
+        <p data-estado role="status" aria-live="polite" class="text-sm text-piedra"></p>
       </div>
     </form>
   </div>
@@ -114,18 +132,58 @@ const enlace = 'mt-1 inline-block text-xl underline decoration-bruma/30 underlin
 
 <style>
   .selector {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23e8ecea' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%230b2430' stroke-width='1.6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.25rem center;
     background-size: 1rem;
   }
-  .selector option {
-    background-color: var(--color-noche);
-    color: var(--color-bruma);
+  [data-sombra] {
+    filter: blur(1.5px);
   }
 </style>
 
 <script>
+  import { animate, createTimeline, onScroll } from 'animejs';
+  import { reducido, girarHelices, pararHelices } from '../scripts/movimiento';
+  import { revelarTitulos } from '../scripts/titulos';
+
+  revelarTitulos(document.querySelector('#contacto'));
+
+  // Aterrizaje
+  const plataforma = document.querySelector<SVGSVGElement>('[data-plataforma]');
+  if (plataforma && !reducido) {
+    const dron = plataforma.querySelector<SVGGElement>('[data-dron-aterriza]')!;
+    const sombra = plataforma.querySelector<SVGGElement>('[data-sombra] > g')!;
+    const anillo = plataforma.querySelector('[data-anillo]')!;
+    const altEl = document.querySelector<HTMLElement>('[data-a-alt]')!;
+    const estado = document.querySelector<HTMLElement>('[data-a-estado]')!;
+    const enTierra = estado.textContent ?? '';
+    const enVuelo = document.querySelector<HTMLElement>('[data-telemetria]')?.dataset.enVuelo ?? '';
+    const alt = { v: 30 };
+    const pintar = () => (altEl.textContent = String(Math.round(alt.v)).padStart(3, '0'));
+
+    // En el aire, encima de la plataforma: más grande (más cerca de la cámara) y con la
+    // sombra desplazada por el sol.
+    animate(dron, { scale: 2.1, x: -6, y: -10, duration: 0 });
+    animate(sombra, { x: 16, y: 12, duration: 0 });
+    estado.textContent = enVuelo;
+    pintar();
+    const helices = girarHelices(dron, 220);
+
+    const tl = createTimeline({ autoplay: false })
+      .add(dron, { scale: [2.1, 1], x: [-6, 0], y: [-10, 0], duration: 2400, ease: 'inOutQuad' }, 0)
+      .add(sombra, { x: [16, 1.5], y: [12, 1.5], duration: 2400, ease: 'inOutQuad' }, 0)
+      .add(alt, { v: [30, 0], duration: 2400, ease: 'inOutQuad', onUpdate: pintar }, 0)
+      .call(() => {
+        estado.textContent = enTierra;
+        pararHelices(helices, 1600);
+      }, 2400)
+      .add(anillo, { strokeWidth: [3, 7, 3], duration: 700, ease: 'outQuad' }, 2400);
+
+    onScroll({ target: plataforma, enter: '80% top', repeat: false, onEnter: () => void tl.play() });
+  }
+
+  // Formulario
   const form = document.querySelector<HTMLFormElement>('#formulario');
   const seccion = document.querySelector<HTMLElement>('#contacto');
 

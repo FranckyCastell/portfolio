@@ -1,5 +1,28 @@
 # Changelog
 
+## [11-12-2026] Rediseño: la web como un vuelo, animada con anime.js
+
+**Qué cambió:**
+- **Concepto**: la página cuenta un vuelo de principio a fin:
+  - **Despegue (`Portada`)**: la foto empieza como un plano inclinado en 3D, con cielo y bruma. El dron sube (ALT 0 → altura real, V/S), la cámara baja de 0° a −90° con su escala de gimbal y el horizonte artificial sale del encuadre. Al final hay un disparo con destello. Cualquier gesto acelera la intro.
+  - **Capturas (`Cuaderno`)**: cada foto entra con el encuadre cerrándose, se aleja, cuenta la altitud y destella. HUD al pasar el ratón por encima.
+  - **Ruta (`Ruta`, sustituye a `Mapa`)**: mapa fijo durante el scroll, con la ruta prevista discontinua y la volada dibujándose (`createDrawable`). El dron sigue la ruta (`createMotionPath`), y un panel muestra el tramo y los km en línea recta calculados con d3-geo.
+  - **Encargos**: dibujos vistos desde arriba que se trazan solos y una checklist que se marca paso a paso.
+  - **Quién vuela**: Menorca con su costa real, de OpenStreetMap (relación 6076061, simplificada a 1.250 puntos por `scripts/menorca.mjs`). La costa se dibuja, el agua poco profunda se extiende y aparecen Ciutadella, Maó y la flecha a Barcelona (208 km, calculados).
+  - **Aterrizaje (`Contacto`)**: el dron baja a la plataforma H y para las hélices.
+  - **`Telemetria`**: sustituye al altímetro lateral; es un indicador fijo con la telemetría de la foto en pantalla, solo en el cuaderno.
+- **Identidad**:
+  - Paleta: abismo / cal, con los acentos cala, baliza y marès.
+  - Tipografías: Big Shoulders (titulares), B612 y B612 Mono (texto y telemetría) y Newsreader (lugares). Salen Archivo y Martian Mono.
+  - La cabecera es fija y cambia de color con `data-tema`.
+- **Datos**: campo `camara` (inclinación del gimbal) en los vuelos; estados del HUD y textos de la ruta en los tres idiomas.
+- **Accesibilidad**: con `prefers-reduced-motion` o sin JavaScript se ve todo en su estado final (comprobado con Playwright). El HUD es `aria-hidden`.
+- **Peso**: ≈36 KB de JS comprimido en total, incluido anime.js.
+
+**Por qué:** El propietario veía el diseño anterior poco creativo para una web de drones y pidió algo con animación. Cada animación representa un momento real de un vuelo y usa datos reales (altura, ángulo de cámara, coordenadas, distancias), así que no hay efectos sin significado.
+
+---
+
 ## [11-12-2026] Tres idiomas, historia de Menorca y despliegue en drone.francastell.com
 
 **Qué cambió:**

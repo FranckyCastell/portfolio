@@ -46,7 +46,7 @@
     <text x="390" y="180" class="tit">Astro 7 + Tailwind 4</text>
     <text x="390" y="210" class="txt">3 páginas: /, /ca/, /en/ (+ 404 por idioma)</text>
     <text x="390" y="234" class="txt">Fotos → WebP responsive sin EXIF/GPS</text>
-    <text x="390" y="258" class="txt">Mapa del mundo a SVG en build (d3-geo)</text>
+    <text x="390" y="258" class="txt">Mapas a SVG en build: mundo y Menorca (OSM)</text>
     <text x="390" y="282" class="txt">sitemap.xml con hreflang, robots.txt</text>
     <text x="390" y="306" class="nota">root directory: /sites/drone/</text>
   </g>
@@ -56,8 +56,8 @@
     <text x="820" y="150" class="etq">SALIDA</text>
     <text x="820" y="180" class="tit">dist/</text>
     <text x="820" y="210" class="txt">HTML estático, CSS y WebP</text>
-    <text x="820" y="234" class="txt">JS mínimo: altímetro,</text>
-    <text x="820" y="256" class="txt">visor y formulario</text>
+    <text x="820" y="234" class="txt">anime.js (≈36 KB gzip):</text>
+    <text x="820" y="256" class="txt">despegue, ruta, aterrizaje</text>
     <text x="820" y="286" class="mono">public/_headers</text>
     <text x="820" y="306" class="nota">caché y cabeceras</text>
   </g>

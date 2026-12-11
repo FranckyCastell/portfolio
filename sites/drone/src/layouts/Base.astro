@@ -1,7 +1,10 @@
 ---
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/b612/latin-400.css';
+import '@fontsource/b612/latin-700.css';
+import '@fontsource/b612-mono/latin-400.css';
+import '@fontsource/b612-mono/latin-700.css';
+import '@fontsource-variable/big-shoulders/wght.css';
 import '@fontsource-variable/newsreader/opsz-italic.css';
-import '@fontsource-variable/martian-mono/wdth.css';
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -40,8 +43,15 @@ const noindex = error || !indexar;
     <meta name="author" content={marca.autor} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#e8ecea" />
+    <meta name="theme-color" content="#061219" />
     <meta name="generator" content={Astro.generator} />
+    <!--
+      Prepara el despegue antes del primer pintado: oculta lo que la animación va a
+      mostrar. Sin JavaScript o con movimiento reducido no se oculta nada.
+    -->
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');
+    </script>
 
     {
       !error && (
@@ -73,7 +83,7 @@ const noindex = error || !indexar;
   <body class="min-h-svh">
     <a
       href="#contenido"
-      class="telemetria sr-only z-50 bg-tinta px-4 py-3 text-bruma focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      class="telemetria sr-only z-[60] bg-baliza px-4 py-3 text-abismo focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
     >
       {t.saltar}
     </a>
