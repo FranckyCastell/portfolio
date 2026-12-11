@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Cloudflare-Workers-13203a?logo=cloudflare&logoColor=white" alt="Cloudflare Workers">
 </p>
 
-Web de una sola página para enseñar las fotos y conseguir encargos: sesiones para negocios (alojamientos, restaurantes, empresas de kayak o barcos, inmobiliarias), sesiones para particulares y copias o licencias de las fotos. El nombre viene de los 120 m de altura máxima de la categoría abierta en la UE. El titular de la portada cuenta la historia: «Crecí a ras de agua. Ahora vuelo a 120 metros.»
+Web de una sola página para enseñar las fotos y que quien las vea pueda escribir para pedir una sesión, una copia o una licencia (el formulario de contacto tiene esos motivos). El nombre viene de los 120 m de altura máxima de la categoría abierta en la UE. El titular de la portada cuenta la historia: «Crecí a ras de agua. Ahora vuelo a 120 metros.»
 
 La página es un vuelo completo, animado con anime.js:
 
@@ -25,7 +25,6 @@ La página es un vuelo completo, animado con anime.js:
 | **Despegue** (portada) | Vista del dron con su HUD. La foto empieza inclinada en 3D, como si la cámara mirara al horizonte. El dron sube, la cámara baja de 0° a −90° hasta mirar recto al suelo y dispara |
 | **Cuaderno de vuelo** | Cada foto entra como una captura: se abre el encuadre, la imagen se aleja, cuenta la altitud y hay un destello. Visor a pantalla completa |
 | **La ruta** | Mapa fijo mientras haces scroll. El dron vuela de un vuelo al siguiente y marca el tramo y los kilómetros en línea recta |
-| **Encargos** | Dibujos vistos desde arriba que se trazan solos y una checklist que se marca paso a paso |
 | **Quién vuela** | Menorca con su costa real (OpenStreetMap). La costa se dibuja y el agua poco profunda se extiende alrededor |
 | **Contacto** | El aterrizaje: el dron baja a la plataforma y para las hélices |
 
@@ -134,7 +133,7 @@ sites/drone/
     ├── content/vuelos/     # .yaml + .jpg por vuelo
     ├── data/menorca.json   # costa de Menorca simplificada (OSM, ODbL)
     ├── i18n/               # idiomas.ts y textos.ts
-    ├── components/         # Inicio, Portada, Cuaderno, Ruta, Encargos, SobreMi, Contacto, Dron…
+    ├── components/         # Inicio, Portada, Cuaderno, Ruta, SobreMi, Contacto, Dron…
     ├── scripts/            # utilidades de anime.js (hélices, contadores, titulares)
     ├── layouts/Base.astro  # <head>, hreflang, Open Graph, preparación del despegue
     ├── lib/                # vuelos y formatos de telemetría
@@ -144,7 +143,7 @@ sites/drone/
 
 ## Diseño
 
-La web es un vuelo. Las secciones «en el aire» (despegue, cuaderno, ruta) van en `abismo` #061219, como la pantalla del dron. Las secciones «en tierra» (encargos, quién vuela, contacto) van en `cal` #f2f3ef. Los colores de acento son tres: el turquesa de las calas de Menorca (`cala` #2fd1c1), el naranja de una baliza de seguridad (`baliza` #ff6b2c) y la piedra de marès (`mares` #d8b27a). Las tipografías:
+La web es un vuelo. Las secciones «en el aire» (despegue, cuaderno, ruta) van en `abismo` #061219, como la pantalla del dron. Las secciones «en tierra» (quién vuela, contacto) van en `cal` #f2f3ef. Los colores de acento son tres: el turquesa de las calas de Menorca (`cala` #2fd1c1), el naranja de una baliza de seguridad (`baliza` #ff6b2c) y la piedra de marès (`mares` #d8b27a). Las tipografías:
 
 - **Big Shoulders**, condensada y en mayúsculas, para los titulares.
 - **B612**, la tipografía que Airbus diseñó para las pantallas de cabina, para el texto y la telemetría.

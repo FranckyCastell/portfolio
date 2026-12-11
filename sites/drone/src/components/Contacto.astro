@@ -195,7 +195,7 @@ const enlace = 'mt-1 inline-block text-xl underline decoration-tinta/25 underlin
     const { email = '', enviando = '', enviado = '', correoAbierto = '', error = '' } = form.dataset;
     const conServicio = form.dataset.servicio !== undefined;
 
-    // Rellenar el formulario desde un enlace (encargos, "Pedir esta foto"…)
+    // Rellenar el formulario desde un enlace ("Pedir esta foto", ?motivo=…)
     const rellenar = (m?: string, f?: string) => {
       if (m && [...motivo.options].some((o) => o.value === m)) motivo.value = m;
       if (f) foto.value = f;

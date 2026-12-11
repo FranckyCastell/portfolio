@@ -1,5 +1,13 @@
 # Changelog
 
+## [11-12-2026] Fuera la sección de encargos
+
+**Qué cambió:** Se elimina `Encargos.astro`, es decir, los tres servicios con dibujos y la «Checklist de un encargo». También desaparecen el enlace «Encargos» del menú y los textos `encargos` y `nav.encargos` de los tres idiomas. «Quién vuela» pasa a ir justo después de la ruta, con aire arriba. El formulario de contacto conserva los motivos (negocio, sesión, copia u otro).
+
+**Por qué:** Lo ha pedido el propietario: prefiere que la web enseñe las fotos y su historia sin una sección de servicios.
+
+---
+
 ## [11-12-2026] Dominio mydrone.francastell.com
 
 **Qué cambió:** El Custom Domain de `wrangler.toml` y el `site` de `astro.config.mjs` pasan de `drone.francastell.com` a `mydrone.francastell.com`. Cambia también en canonical, hreflang, sitemap, Open Graph, docs y diagrama. El Worker sigue llamándose `drone`. El dominio antiguo se retira de Cloudflare tras comprobar que el nuevo responde.
