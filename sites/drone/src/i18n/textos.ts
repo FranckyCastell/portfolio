@@ -26,14 +26,9 @@ const es = {
   },
   // Estados del HUD (pantalla del dron). Son decorativos: los lectores de pantalla no los leen.
   hud: {
-    listo: 'Listo para despegar',
-    despegando: 'Despegando',
-    camara: 'Bajando la cámara',
     enVuelo: 'En vuelo',
-    enRuta: 'En ruta',
     enTierra: 'En tierra',
     alt: 'Alt',
-    vs: 'V/S',
     cam: 'Cám',
   },
   portada: {
@@ -42,6 +37,8 @@ const es = {
     intro:
       'Soy menorquín y vivo en Barcelona. Fotografío calas, costas y paisajes desde el aire, en la isla y cuando viajo. Si quieres fotos aéreas de tu casa, tu negocio o tu viaje, puedo volar para ti.',
     verVuelos: 'Ver los vuelos',
+    cota: 'altura máxima en la UE',
+    captura: 'Captura',
   },
   cuaderno: {
     titulo: 'Cuaderno de vuelo',
@@ -161,14 +158,9 @@ const ca: Textos = {
     contacto: 'Escriu-me',
   },
   hud: {
-    listo: 'A punt per enlairar-se',
-    despegando: "S'enlaira",
-    camara: 'Baixant la càmera',
     enVuelo: 'En vol',
-    enRuta: 'En ruta',
     enTierra: 'A terra',
     alt: 'Alt',
-    vs: 'V/S',
     cam: 'Càm',
   },
   portada: {
@@ -177,6 +169,8 @@ const ca: Textos = {
     intro:
       "Soc menorquí i visc a Barcelona. Fotografio cales, costes i paisatges des de l'aire, a l'illa i quan viatjo. Si vols fotos aèries de casa teva, del teu negoci o del teu viatge, puc volar per a tu.",
     verVuelos: 'Mira els vols',
+    cota: 'altura màxima a la UE',
+    captura: 'Captura',
   },
   cuaderno: {
     titulo: 'Quadern de vol',
@@ -293,14 +287,9 @@ const en: Textos = {
     contacto: 'Get in touch',
   },
   hud: {
-    listo: 'Ready for take-off',
-    despegando: 'Taking off',
-    camara: 'Tilting camera down',
     enVuelo: 'In flight',
-    enRuta: 'En route',
     enTierra: 'Landed',
     alt: 'Alt',
-    vs: 'V/S',
     cam: 'Cam',
   },
   portada: {
@@ -309,6 +298,8 @@ const en: Textos = {
     intro:
       "I'm from Menorca and live in Barcelona. I photograph coves, coastlines and landscapes from the air, on the island and when I travel. If you'd like aerial photos of your home, your business or your trip, I can fly for you.",
     verVuelos: 'See the flights',
+    cota: 'EU height limit',
+    captura: 'Capture',
   },
   cuaderno: {
     titulo: 'Flight log',

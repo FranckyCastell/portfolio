@@ -22,7 +22,7 @@ La página es un vuelo completo, animado con anime.js:
 
 | Sección | Qué pasa |
 | --- | --- |
-| **Despegue** (portada) | Vista del dron con su HUD. La foto empieza inclinada en 3D, como si la cámara mirara al horizonte. El dron sube, la cámara baja de 0° a −90° hasta mirar recto al suelo y dispara |
+| **Despegue** (portada) | El titular hecho escena: un perfil de costa visto de lado, con el mar a 0 m y la línea de 120 m arriba. El dron despega del kayak y sube con su escala de altitud; el campo de visión de la cámara crece con la altura. «Crecí a ras de agua» sale del agua y «Ahora vuelo a 120 metros» cuelga del techo. En pantallas grandes pasan las últimas capturas |
 | **Cuaderno de vuelo** | Cada foto entra como una captura: se abre el encuadre, la imagen se aleja, cuenta la altitud y hay un destello. Visor a pantalla completa |
 | **La ruta** | Mapa fijo mientras haces scroll, encuadrado en la zona de los vuelos. El dron vuela de una parada a la siguiente (las fotos a menos de 3 km son una misma parada) y marca el tramo y los kilómetros en línea recta |
 | **Quién vuela** | Menorca con su costa real (OpenStreetMap). La costa se dibuja y el agua poco profunda se extiende alrededor |
@@ -95,7 +95,7 @@ Desde `sites/drone/`:
      es: Agua turquesa entre pinos y roca caliza, vista desde arriba.
      ca: Aigua turquesa entre pins i roca calcària, vista des de dalt.
      en: Turquoise water between pines and limestone, seen from above.
-   destacada: true         # opcional: la usa como portada
+   destacada: true         # opcional: imagen al compartir el enlace
    ```
 
 3. Exporta la foto a unos 2800 px de ancho y sin metadatos: el repo es público y el original lleva el GPS exacto. El build vuelve a quitar los metadatos de lo que se publica.
@@ -111,7 +111,7 @@ Desde `sites/drone/`:
 | `orden` | No | Posición en el cuaderno. Sin orden, va detrás, lo más reciente primero |
 | `descripcion.es` | Sí | Texto alternativo. Si falta `ca` o `en`, se usa el castellano |
 | `foco` | No | `object-position` de CSS. Por defecto `50% 50%` |
-| `destacada` | No | Foto de portada |
+| `destacada` | No | Imagen al compartir el enlace (Open Graph). Sin destacada, la más reciente. Las 5 primeras del cuaderno salen en la portada |
 
 > [!TIP]
 > Las fotos DJI guardan la posición, la altura relativa y el ángulo de la cámara: `exiftool -n -GPSLatitude -GPSLongitude -RelativeAltitude -GimbalPitchDegree foto.jpg`. Lightroom para iOS borra esos datos al exportar: si los quieres en la web, guarda también el original del dron.
