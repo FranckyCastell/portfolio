@@ -57,9 +57,15 @@ const t = textos[idioma].hud;
     };
 
     const fijar = (el: HTMLElement) => {
-      const destino = Number(el.dataset.hudAlt ?? 0);
+      const conocida = el.dataset.hudAlt !== undefined && el.dataset.hudAlt !== '';
+      const destino = conocida ? Number(el.dataset.hudAlt) : 0;
       const posicion = [el.dataset.hudLat, el.dataset.hudLon].filter(Boolean).join(' ');
       linea.textContent = [el.dataset.hudNum, posicion].filter(Boolean).join(' · ') || '\u00a0';
+      if (!conocida) {
+        alt.textContent = '—';
+        barra.style.transform = 'scaleX(0)';
+        return;
+      }
       if (reducido) {
         altura.v = destino;
         pintar();

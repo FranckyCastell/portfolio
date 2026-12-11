@@ -15,13 +15,16 @@ interface Props {
 const { vuelos, idioma } = Astro.props;
 const t = textos[idioma];
 
-// En el cuaderno, lo más reciente primero.
-const lista = [...vuelos].reverse();
+// Orden del cuaderno: el campo "orden" (curado) y, detrás, lo más reciente primero.
+const lista = [...vuelos].sort(
+  (a, b) => (a.orden ?? Infinity) - (b.orden ?? Infinity) || b.fecha.valueOf() - a.fecha.valueOf(),
+);
 const paises = new Set(vuelos.map((v) => v.pais)).size;
 const anios = [...new Set(vuelos.map((v) => v.fecha.getUTCFullYear()))].sort();
 const periodo = anios.length > 1 ? `${anios[0]}–${anios.at(-1)}` : String(anios[0] ?? '');
 const hayEjemplos = vuelos.some((v) => v.ejemplo);
-const grados = (g: number) => (g === 0 ? '0°' : `−${Math.abs(g)}°`);
+const grados = (g?: number) => (g === undefined ? '—' : g === 0 ? '0°' : `−${Math.abs(g)}°`);
+const metros = (m?: number) => (m === undefined ? '—' : `${m} m`);
 
 // Filas "justificadas": cada foto crece en proporción a su formato, así todas las
 // fotos de una fila tienen la misma altura sin recortarse. Las filas de una sola
@@ -53,7 +56,7 @@ const datos = lista.map((v, i) => ({
   lugar: v.lugar,
   zona: [v.region, v.paisNombre].filter(Boolean).join(', '),
   fecha: fechaCorta(v.fecha),
-  altura: `${v.altura} m`,
+  altura: metros(v.altura),
   camara: grados(v.camara),
   lat: v.latTexto,
   lon: v.lonTexto,
@@ -88,8 +91,8 @@ const datos = lista.map((v, i) => ({
                 class="captura group min-w-0 scroll-mt-24 sm:basis-0"
                 style={`--nat:${natural};--fila:${aspecto};flex-grow:${aspecto}`}
                 data-captura
-                data-alt={v.altura}
-                data-hud-alt={v.altura}
+                data-alt={v.altura ?? ''}
+                data-hud-alt={v.altura ?? ''}
                 data-hud-num={`${t.vuelo} ${v.numero}`}
                 data-hud-lat={v.latTexto}
                 data-hud-lon={v.lonTexto}
@@ -121,12 +124,14 @@ const datos = lista.map((v, i) => ({
                     <svg class="absolute top-1/2 left-1/2 size-7 -translate-x-1/2 -translate-y-1/2" viewBox="0 0 28 28">
                       <path d="M14 6v5M14 17v5M6 14h5M17 14h5" stroke="currentColor" stroke-width="1.4" />
                     </svg>
-                    <span class="telemetria absolute top-2 left-3">
-                      {`${t.hud.alt} `}
-                      <span data-cifra>{v.altura}</span>
-                      <span class="normal-case">{' m'}</span>
-                      {` · ${t.hud.cam} ${grados(v.camara)}`}
-                    </span>
+                    {v.altura !== undefined && (
+                      <span class="telemetria absolute top-2 left-3">
+                        {`${t.hud.alt} `}
+                        <span data-cifra>{v.altura}</span>
+                        <span class="normal-case">{' m'}</span>
+                        {v.camara !== undefined && ` · ${t.hud.cam} ${grados(v.camara)}`}
+                      </span>
+                    )}
                     <span class="telemetria absolute right-3 bottom-2">{`${v.latTexto} ${v.lonTexto}`}</span>
                   </span>
                   <span class="pointer-events-none absolute inset-0 bg-white opacity-0" data-flash aria-hidden="true" />
@@ -138,9 +143,14 @@ const datos = lista.map((v, i) => ({
                   </p>
                   <p class="telemetria text-niebla">
                     <span class="text-cala">{`${t.vueloCorto}${v.numero}`}</span>
-                    {` · ${v.altura} `}
-                    <span class="normal-case">m</span>
-                    {` · ${grados(v.camara)} · `}
+                    {v.altura !== undefined && (
+                      <>
+                        {` · ${v.altura} `}
+                        <span class="normal-case">m</span>
+                      </>
+                    )}
+                    {v.camara !== undefined && ` · ${grados(v.camara)}`}
+                    {' · '}
                     <time datetime={fechaISO(v.fecha)}>{fechaCorta(v.fecha)}</time>
                   </p>
                 </figcaption>
@@ -192,7 +202,7 @@ const datos = lista.map((v, i) => ({
       const marco = fig.querySelector<HTMLElement>('[data-marco]')!;
       const flash = fig.querySelector<HTMLElement>('[data-flash]')!;
       const cifra = fig.querySelector<HTMLElement>('[data-cifra]');
-      const alt = Number(fig.dataset.alt ?? 0);
+      const alt = fig.dataset.alt ? Number(fig.dataset.alt) : null;
 
       // Estado de partida (fuera de pantalla): encuadre cerrado y suelo cerca.
       utils.set(recorte, { '--r': '22%' });
@@ -202,7 +212,7 @@ const datos = lista.map((v, i) => ({
         .add(marco, { opacity: [0, 1], duration: 250, ease: 'outQuad' }, 0)
         .add(recorte, { '--r': ['22%', '0%'], duration: 1100 }, 80)
         .add(foto, { scale: [1.45, 1], duration: 1500 }, 80)
-        .call(() => contar(cifra, 0, alt, { duracion: 1000, ease: 'outExpo' }), 80)
+        .call(() => alt !== null && contar(cifra, 0, alt, { duracion: 1000, ease: 'outExpo' }), 80)
         .add(flash, { opacity: [0, 0.45, 0], duration: 340, ease: 'outQuad' }, 1050)
         .add(marco, { opacity: [1, 0], duration: 500, ease: 'inQuad' }, 1500)
         .call(() => {

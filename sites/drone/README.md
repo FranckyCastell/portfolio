@@ -24,7 +24,7 @@ La página es un vuelo completo, animado con anime.js:
 | --- | --- |
 | **Despegue** (portada) | Vista del dron con su HUD. La foto empieza inclinada en 3D, como si la cámara mirara al horizonte. El dron sube, la cámara baja de 0° a −90° hasta mirar recto al suelo y dispara |
 | **Cuaderno de vuelo** | Cada foto entra como una captura: se abre el encuadre, la imagen se aleja, cuenta la altitud y hay un destello. Visor a pantalla completa |
-| **La ruta** | Mapa fijo mientras haces scroll. El dron vuela de un vuelo al siguiente y marca el tramo y los kilómetros en línea recta |
+| **La ruta** | Mapa fijo mientras haces scroll, encuadrado en la zona de los vuelos. El dron vuela de una parada a la siguiente (las fotos a menos de 3 km son una misma parada) y marca el tramo y los kilómetros en línea recta |
 | **Quién vuela** | Menorca con su costa real (OpenStreetMap). La costa se dibuja y el agua poco profunda se extiende alrededor |
 | **Contacto** | El aterrizaje: el dron baja a la plataforma y para las hélices |
 
@@ -61,7 +61,6 @@ Desde `sites/drone/`:
 | `npm run build` | Genera `dist/` |
 | `npm run check` | Comprueba tipos y plantillas |
 | `npx wrangler dev` | Sirve `dist/` como lo hará Cloudflare (404 por idioma, cabeceras) |
-| `npm run placeholders` | Regenera las ilustraciones de ejemplo |
 | `npm run menorca` | Vuelve a descargar y simplificar la costa de Menorca desde OpenStreetMap |
 
 ## Configuración
@@ -88,8 +87,9 @@ Desde `sites/drone/`:
    fecha: 2026-07-14
    lat: 39.94
    lon: 3.94
-   altura: 90              # metros sobre el punto de despegue
+   altura: 90              # opcional: metros sobre el punto de despegue
    camara: -90             # opcional: inclinación de la cámara (−90 = recto abajo)
+   orden: 1                # opcional: posición en el cuaderno
    foto: ./cala-macarella.jpg
    descripcion:
      es: Agua turquesa entre pinos y roca caliza, vista desde arriba.
@@ -98,22 +98,23 @@ Desde `sites/drone/`:
    destacada: true         # opcional: la usa como portada
    ```
 
-3. Borra los vuelos de ejemplo (llevan `ejemplo: true`). Cuando no quede ninguno, desaparece el aviso de ilustraciones de ejemplo.
+3. Exporta la foto a unos 2800 px de ancho y sin metadatos: el repo es público y el original lleva el GPS exacto. El build vuelve a quitar los metadatos de lo que se publica.
 
 | Campo | Obligatorio | Notas |
 | --- | --- | --- |
 | `lugar`, `region` | `lugar` sí | Nombre local, no se traduce: `Cala Macarella` en los tres idiomas |
 | `pais` | Sí | ISO 3166-1 (`ES`, `PT`…). Se traduce solo |
-| `fecha` | Sí | `AAAA-MM-DD`. Ordena el cuaderno y la ruta del mapa |
+| `fecha` | Sí | `AAAA-MM-DD` o con hora (`2026-12-02T12:18:41Z`). Numera los vuelos y ordena la ruta |
 | `lat`, `lon` | Sí | Grados decimales. En la web se redondean al minuto (≈1,8 km) |
-| `altura` | Sí | Metros. El altímetro llega hasta 120 |
-| `camara` | No | Grados de −90 (recto abajo, por defecto) a 30. Sale en la ficha y en el HUD |
+| `altura` | No | Metros. El altímetro llega hasta 120. Sin dato, la web muestra «—» |
+| `camara` | No | Grados de −90 (recto abajo) a 30. Sin dato, «—» |
+| `orden` | No | Posición en el cuaderno. Sin orden, va detrás, lo más reciente primero |
 | `descripcion.es` | Sí | Texto alternativo. Si falta `ca` o `en`, se usa el castellano |
 | `foco` | No | `object-position` de CSS. Por defecto `50% 50%` |
-| `destacada`, `ejemplo` | No | Portada / ilustración de ejemplo |
+| `destacada` | No | Foto de portada |
 
 > [!TIP]
-> Las fotos DJI guardan la posición, la altura relativa y el ángulo de la cámara: `exiftool -n -GPSLatitude -GPSLongitude -RelativeAltitude -GimbalPitchDegree foto.jpg`.
+> Las fotos DJI guardan la posición, la altura relativa y el ángulo de la cámara: `exiftool -n -GPSLatitude -GPSLongitude -RelativeAltitude -GimbalPitchDegree foto.jpg`. Lightroom para iOS borra esos datos al exportar: si los quieres en la web, guarda también el original del dron.
 
 > [!WARNING]
 > Pon las fotos siempre en `src/`, nunca en `public/`: lo que hay en `public/` se publica tal cual, con el GPS exacto.
@@ -126,7 +127,7 @@ sites/drone/
 ├── wrangler.toml           # Worker "drone" + Custom Domain
 ├── docs/                   # Diagrama (SVG fuente + PNG)
 ├── public/                 # favicon y _headers
-├── scripts/                # placeholders.mjs y menorca.mjs
+├── scripts/menorca.mjs     # regenera la costa de Menorca
 └── src/
     ├── config.ts           # contacto e indexación
     ├── content.config.ts   # esquema de "vuelos"

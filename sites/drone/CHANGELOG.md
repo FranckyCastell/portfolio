@@ -1,5 +1,22 @@
 # Changelog
 
+## [11-12-2026] Fotos reales en el cuaderno
+
+**Qué cambió:**
+- **Fotos**: se retiran las 9 ilustraciones de ejemplo y `scripts/placeholders.mjs`. Entran 8 fotos reales de octubre a diciembre de 2026:
+  - Mummelsee (Selva Negra), que pasa a ser la portada.
+  - Pantà de Sau.
+  - 2 de Brujas.
+  - 4 de Gante: Korenmarkt, Belfort, el mosaico «Dicht en Toonkunst» y Sint-Baafsplein.
+- **Descartadas**: de 11 fotos se descartan 3 duplicados de encuadre. Los 2 vídeos no se usan por ahora.
+- **Exportación**: a 2800 px, sin EXIF/XMP. Retoque suave de contraste y color solo en las dos de Gante que no venían editadas de Lightroom.
+- **Esquema**: `altura` y `camara` pasan a ser opcionales (Lightroom borra la telemetría DJI) y se añade `orden` para curar el cuaderno. `Cuaderno`, `Visor`, `Telemetria` y `Portada` muestran «—» si falta el dato.
+- **Ruta**: se encuadra en la zona de los vuelos (Mercator, tierra a 1:50M con fronteras) y agrupa en una parada las fotos a menos de 3 km. Nombres de parada sobre el mapa y número de fotos en la lista.
+
+**Por qué:** El propietario ha pasado sus fotos y ha pedido elegir, ordenar y editar. La telemetría solo se publica si viene en el propio archivo: lo que no se puede leer no se inventa. En Brujas no hay GPS en esas fotos para saber qué iglesia es cada torre, así que se nombra la ciudad.
+
+---
+
 ## [11-12-2026] Fuera la sección de encargos
 
 **Qué cambió:** Se elimina `Encargos.astro`, es decir, los tres servicios con dibujos y la «Checklist de un encargo». También desaparecen el enlace «Encargos» del menú y los textos `encargos` y `nav.encargos` de los tres idiomas. «Quién vuela» pasa a ir justo después de la ruta, con aire arriba. El formulario de contacto conserva los motivos (negocio, sesión, copia u otro).

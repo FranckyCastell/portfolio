@@ -1,0 +1,16 @@
+# Telemetría del propio archivo (altura relativa 82,0 m; cámara −18,9°). Retoque suave de contraste y color.
+lugar: "Korenmarkt"
+region: "Gent"
+pais: BE
+fecha: 2026-12-02T12:18:41Z
+lat: 51.053
+lon: 3.723
+altura: 82
+camara: -19
+orden: 1
+foto: ./gent-korenmarkt.jpg
+descripcion:
+  es: "La iglesia de San Nicolás y la antigua oficina de correos sobre la plaza del Korenmarkt, con una noria blanca y el mercado de Navidad en un día nublado."
+  ca: "L'església de Sant Nicolau i l'antiga oficina de correus sobre la plaça del Korenmarkt, amb una sínia blanca i el mercat de Nadal en un dia ennuvolat."
+  en: "St Nicholas' Church and the old post office over the Korenmarkt square, with a white Ferris wheel and the Christmas market on a cloudy day."
+foco: 55% 55%
