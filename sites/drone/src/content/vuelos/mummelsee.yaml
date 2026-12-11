@@ -1,0 +1,17 @@
+# Telemetría del propio archivo (altura relativa 117,9 m; cámara −8,8°).
+lugar: "Mummelsee"
+region: "Schwarzwald"
+pais: DE
+fecha: 2026-10-12T15:15:33Z
+lat: 48.595
+lon: 8.202
+altura: 118
+camara: -9
+orden: 8
+foto: ./mummelsee.jpg
+descripcion:
+  es: "Lago redondo rodeado de abetos en la Selva Negra, con un hotel de tejado rojo en la orilla y una cima con antenas al fondo bajo el cielo azul."
+  ca: "Llac rodó envoltat d'avets a la Selva Negra, amb un hotel de teulada vermella a la vora i un cim amb antenes al fons sota el cel blau."
+  en: "A round lake ringed by fir trees in the Black Forest, with a red-roofed hotel on the shore and a summit with masts behind it under a blue sky."
+foco: 45% 62%
+destacada: true

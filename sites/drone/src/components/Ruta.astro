@@ -1,10 +1,12 @@
 ---
-// La ruta: mapa fijo mientras se hace scroll; el dron vuela de un vuelo al siguiente
-// por arcos de círculo máximo. El mapa se genera en build (SVG estático, d3-geo).
-import { geoNaturalEarth1, geoPath, geoGraticule, geoDistance } from 'd3-geo';
-import { feature } from 'topojson-client';
+// La ruta: mapa fijo mientras se hace scroll; el dron vuela de una parada a la siguiente
+// por arcos de círculo máximo. El mapa se genera en build (SVG estático, d3-geo) y se
+// encuadra solo en la zona donde están los vuelos.
+import { geoMercator, geoPath, geoGraticule, geoDistance } from 'd3-geo';
+import { feature, mesh } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
-import tierraTopo from 'world-atlas/land-110m.json';
+import tierraTopo from 'world-atlas/land-50m.json';
+import paisesTopo from 'world-atlas/countries-50m.json';
 import Dron from './Dron.astro';
 import type { Vuelo } from '../lib/vuelos';
 import { mesAnio, fechaISO } from '../lib/formato';
@@ -22,20 +24,52 @@ const km = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
 
 const W = 1000;
 const H = 520;
-const proyeccion = geoNaturalEarth1().fitExtent(
-  [
-    [8, 8],
-    [W - 8, H - 8],
-  ],
-  { type: 'Sphere' },
-);
+
+// Paradas: los vuelos consecutivos a menos de 3 km se agrupan (varias fotos en la
+// misma ciudad son una sola parada del viaje).
+const kmEntre = (a: [number, number], b: [number, number]) => geoDistance(a, b) * 6371;
+const grupos: Vuelo[][] = [];
+for (const v of vuelos) {
+  const ultimo = grupos.at(-1);
+  if (ultimo && kmEntre([ultimo[0].lon, ultimo[0].lat], [v.lon, v.lat]) < 3) ultimo.push(v);
+  else grupos.push([v]);
+}
+const paradas = grupos.map((g) => ({
+  vuelos: g,
+  primero: g[0],
+  // Si todas las fotos comparten lugar, ese nombre; si no, el de la ciudad (región).
+  nombre: g.every((v) => v.lugar === g[0].lugar) ? g[0].lugar : (g[0].region ?? g[0].lugar),
+  lon: g.reduce((s, v) => s + v.lon, 0) / g.length,
+  lat: g.reduce((s, v) => s + v.lat, 0) / g.length,
+}));
+
+// Encuadre: la caja de las paradas con margen (mínimo 3°), en Mercator.
+const lons = paradas.map((p) => p.lon);
+const lats = paradas.map((p) => p.lat);
+const margen = (a: number[]) => Math.max(3, (Math.max(...a) - Math.min(...a)) * 0.3);
+const [oeste, este] = [Math.min(...lons) - margen(lons), Math.max(...lons) + margen(lons)];
+const [sur, norte] = [Math.min(...lats) - margen(lats), Math.max(...lats) + margen(lats)];
+const proyeccion = geoMercator()
+  .fitExtent(
+    [
+      [24, 24],
+      [W - 24, H - 24],
+    ],
+    { type: 'MultiPoint', coordinates: [[oeste, sur], [este, norte], [oeste, norte], [este, sur]] },
+  )
+  .clipExtent([
+    [0, 0],
+    [W, H],
+  ]);
 const trazar = geoPath(proyeccion);
 const topo = tierraTopo as unknown as Topology<{ land: GeometryCollection }>;
+const topoPaises = paisesTopo as unknown as Topology<{ countries: GeometryCollection }>;
 const dTierra = trazar(feature(topo, topo.objects.land)) ?? '';
-const dEsfera = trazar({ type: 'Sphere' }) ?? '';
-const dGraticula = trazar(geoGraticule().step([15, 15])()) ?? '';
+const dFronteras = trazar(mesh(topoPaises, topoPaises.objects.countries, (a, b) => a !== b)) ?? '';
+const paso = Math.max(1, Math.round((norte - sur) / 6));
+const dGraticula = trazar(geoGraticule().step([paso, paso])()) ?? '';
 
-const coords = vuelos.map((v) => [v.lon, v.lat] as [number, number]);
+const coords = paradas.map((p) => [p.lon, p.lat] as [number, number]);
 const linea = (c: [number, number][]) => ({ type: 'LineString' as const, coordinates: c });
 const dRuta = coords.length > 1 ? (trazar(linea(coords)) ?? '') : '';
 
@@ -43,16 +77,26 @@ const dRuta = coords.length > 1 ? (trazar(linea(coords)) ?? '') : '';
 // dron "llega" a cada punto justo cuando la línea dibujada lo alcanza.
 const total = coords.length > 1 ? trazar.measure(linea(coords)) : 0;
 const fracciones = coords.map((_, i) => (i === 0 || !total ? 0 : trazar.measure(linea(coords.slice(0, i + 1))) / total));
-const tramos = vuelos.slice(1).map((v, i) => ({
-  de: vuelos[i].lugar,
-  a: v.lugar,
-  km: Math.round(geoDistance(coords[i], coords[i + 1]) * 6371),
+const tramos = paradas.slice(1).map((p, i) => ({
+  de: paradas[i].nombre,
+  a: p.nombre,
+  km: Math.round(kmEntre(coords[i], coords[i + 1])),
 }));
 const totalKm = tramos.reduce((s, x) => s + x.km, 0);
 
-const puntos = vuelos.map((v) => {
-  const [x, y] = proyeccion([v.lon, v.lat]) ?? [0, 0];
-  return { v, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+const puntos = paradas.map((p, i) => {
+  const [x, y] = proyeccion([p.lon, p.lat]) ?? [0, 0];
+  // El nombre a la izquierda si el punto está en la mitad derecha del mapa.
+  return { p, i, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, izquierda: x > W * 0.62, abajo: 0 };
+});
+// Paradas muy cercanas (p. ej. Brujas y Gante, a 50 km): el nombre de la segunda va al
+// lado contrario y un poco más abajo, para que no se pisen.
+puntos.forEach((a, i) => {
+  const vecino = puntos.slice(0, i).find((b) => Math.hypot(a.x - b.x, a.y - b.y) < 60);
+  if (vecino) {
+    a.izquierda = !vecino.izquierda;
+    a.abajo = 22;
+  }
 });
 const ultimo = puntos.at(-1);
 const datos = JSON.stringify({ fracciones, tramos, totalKm }).replace(/</g, '\\u003c');
@@ -79,28 +123,28 @@ const datos = JSON.stringify({ fracciones, tramos, totalKm }).replace(/</g, '\\u
           <figure class="flex min-h-0 flex-col lg:col-span-8">
             <div class="relative flex min-h-0 flex-1 items-center rounded-sm border border-cal/12 bg-abismo-2 p-2 sm:p-4">
               <svg viewBox={`0 0 ${W} ${H}`} class="mapa block h-full max-h-full w-full" role="img" aria-labelledby="ruta-desc" data-mapa>
-                <title id="ruta-desc">{t.ruta.descripcion(vuelos.length)}</title>
+                <title id="ruta-desc">{t.ruta.descripcion(paradas.length)}</title>
                 <defs>
                   <pattern id="trama-tierra" width="5" height="5" patternUnits="userSpaceOnUse">
                     <circle cx="2.5" cy="2.5" r="1.15" fill="var(--color-cala)" opacity="0.38"></circle>
                   </pattern>
-                  <clipPath id="recorte-esfera"><path d={dEsfera}></path></clipPath>
                 </defs>
-                <path d={dEsfera} fill="none" stroke="var(--color-linea)" stroke-width="1"></path>
-                <g clip-path="url(#recorte-esfera)">
-                  <path d={dGraticula} fill="none" stroke="var(--color-linea)" stroke-width="0.6"></path>
-                  <path d={dTierra} fill="url(#trama-tierra)"></path>
-                </g>
+                <path d={dGraticula} fill="none" stroke="var(--color-linea)" stroke-width="0.6"></path>
+                <path d={dTierra} fill="url(#trama-tierra)"></path>
+                <path d={dFronteras} fill="none" stroke="var(--color-cala)" stroke-opacity="0.28" stroke-width="0.8" stroke-dasharray="4 3"></path>
                 <!-- Ruta prevista (discontinua) y ruta volada (se dibuja con el scroll) -->
                 <path d={dRuta} fill="none" stroke="var(--color-cal)" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="3 5" stroke-linecap="round"></path>
                 <path d={dRuta} fill="none" stroke="var(--color-baliza)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" data-volado></path>
                 {
-                  puntos.map(({ v, x, y }, i) => (
+                  puntos.map(({ p, i, x, y, izquierda, abajo }) => (
                     <g class="wp alcanzado" data-wp={i}>
-                      <circle cx={x} cy={y} r="9" class="wp-halo" />
-                      <circle cx={x} cy={y} r="4" class="wp-punto" />
-                      <text x={x + 8} y={y - 9} class="wp-num">
-                        {v.numero.slice(1)}
+                      <circle cx={x} cy={y} r="11" class="wp-halo" />
+                      <circle cx={x} cy={y} r="5" class="wp-punto" />
+                      <text x={izquierda ? x - 14 : x + 14} y={y - 10 + abajo} text-anchor={izquierda ? 'end' : 'start'} class="wp-num">
+                        {String(i + 1).padStart(2, '0')}
+                      </text>
+                      <text x={izquierda ? x - 14 : x + 14} y={y + 12 + abajo} text-anchor={izquierda ? 'end' : 'start'} class="wp-nombre">
+                        {p.nombre}
                       </text>
                     </g>
                   ))
@@ -117,7 +161,7 @@ const datos = JSON.stringify({ fracciones, tramos, totalKm }).replace(/</g, '\\u
               </svg>
             </div>
             <figcaption class="telemetria mt-2 flex flex-wrap justify-between gap-x-6 text-niebla max-sm:hidden">
-              <span>{t.ruta.proyeccion}</span>
+              <span>{t.ruta.proyeccion(paso)}</span>
               <span>{t.ruta.coordenadas}</span>
             </figcaption>
           </figure>
@@ -127,7 +171,7 @@ const datos = JSON.stringify({ fracciones, tramos, totalKm }).replace(/</g, '\\u
             <div class="rounded-sm border border-cal/12 bg-abismo-2 p-4 lg:p-5" aria-hidden="true">
               <p class="telemetria text-cala" data-r-etiqueta>{`${t.ruta.total}`}</p>
               <p class="mt-2 min-h-[2.6em] leading-tight">
-                <span class="toponimo text-xl text-cal" data-r-tramo>{`${vuelos[0]?.lugar} → ${vuelos.at(-1)?.lugar}`}</span>
+                <span class="toponimo text-xl text-cal" data-r-tramo>{`${paradas[0]?.nombre} → ${paradas.at(-1)?.nombre}`}</span>
               </p>
               <p class="telemetria mt-3 flex items-baseline justify-between gap-3 text-niebla">
                 <span><span class="font-sans text-lg font-bold tracking-normal text-cal tabular-nums" data-r-km>{km.format(totalKm)}</span><span class="normal-case">{' km'}</span></span>
@@ -138,21 +182,22 @@ const datos = JSON.stringify({ fracciones, tramos, totalKm }).replace(/</g, '\\u
 
             <ol class="mt-4 min-h-0 flex-1 overflow-hidden max-lg:sr-only" aria-label={t.ruta.lista} data-r-lista>
               {
-                vuelos.map((v, i) => (
+                paradas.map((p, i) => (
                   <li>
                     <a
-                      href={`#${v.ancla}`}
+                      href={`#${p.primero.ancla}`}
                       data-lista={i}
-                      class="paso alcanzado grid grid-cols-[auto_1fr_auto] items-baseline gap-4 border-b border-cal/10 py-2 transition-colors"
+                      class="paso alcanzado grid grid-cols-[auto_1fr_auto] items-baseline gap-4 border-b border-cal/10 py-2.5 transition-colors"
                     >
-                      <span class="telemetria num">{v.numero}</span>
+                      <span class="telemetria num">{String(i + 1).padStart(2, '0')}</span>
                       <span class="min-w-0 truncate">
-                        <span class="toponimo text-lg">{v.lugar}</span>
-                        <span class="text-sm text-niebla">{`, ${v.paisNombre}`}</span>
+                        <span class="toponimo text-lg">{p.nombre}</span>
+                        <span class="text-sm text-niebla">{`, ${p.primero.paisNombre}`}</span>
                       </span>
-                      <time class="telemetria text-niebla" datetime={fechaISO(v.fecha)}>
-                        {mesAnio(v.fecha, locale)}
-                      </time>
+                      <span class="telemetria text-right text-niebla">
+                        <time datetime={fechaISO(p.primero.fecha)}>{mesAnio(p.primero.fecha, locale)}</time>
+                        {p.vuelos.length > 1 && <span class="block">{t.ruta.fotos(p.vuelos.length)}</span>}
+                      </span>
                     </a>
                   </li>
                 ))
@@ -168,7 +213,7 @@ const datos = JSON.stringify({ fracciones, tramos, totalKm }).replace(/</g, '\\u
 <style>
   /* Cada tramo ocupa un trozo de scroll; con movimiento reducido no hay pista. */
   .pista {
-    height: calc(100svh + var(--tramos) * 34svh);
+    height: calc(100svh + max(var(--tramos) * 45svh, 150svh));
   }
   @media (prefers-reduced-motion: reduce) {
     .pista {
@@ -193,9 +238,22 @@ const datos = JSON.stringify({ fracciones, tramos, totalKm }).replace(/</g, '\\u
   }
   .wp-num {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     fill: var(--color-niebla);
     transition: fill 0.3s;
+  }
+  .wp-nombre {
+    font-family: var(--font-toponimo);
+    font-style: italic;
+    font-size: 19px;
+    fill: var(--color-niebla);
+    paint-order: stroke;
+    stroke: var(--color-abismo-2);
+    stroke-width: 4px;
+    transition: fill 0.3s;
+  }
+  .wp.alcanzado .wp-nombre {
+    fill: var(--color-cal);
   }
   .wp.alcanzado .wp-punto {
     fill: var(--color-baliza);

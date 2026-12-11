@@ -1,0 +1,16 @@
+# Telemetría del propio archivo (altura relativa 90,6 m; cámara −19,6°). Retoque suave de contraste y color.
+lugar: "Sint-Baafsplein"
+region: "Gent"
+pais: BE
+fecha: 2026-12-02T12:52:26Z
+lat: 51.054
+lon: 3.724
+altura: 91
+camara: -20
+orden: 7
+foto: ./gent-torres.jpg
+descripcion:
+  es: "La aguja del campanario con su veleta dorada en primer plano y la torre de la catedral de San Bavón detrás, sobre los tejados de Gante."
+  ca: "L'agulla del campanar amb el penell daurat en primer pla i la torre de la catedral de Sant Bavó al darrere, sobre les teulades de Gant."
+  en: "The belfry spire with its golden weathervane in the foreground and St Bavo's Cathedral tower behind, above the roofs of Ghent."
+foco: 45% 45%

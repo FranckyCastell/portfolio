@@ -19,10 +19,14 @@ const vuelos = defineCollection({
       lat: z.number().min(-90).max(90),
       lon: z.number().min(-180).max(180),
       // Metros sobre el punto de despegue (RelativeAltitude en los metadatos DJI).
-      altura: z.number().min(0),
+      // Opcional: las fotos exportadas con Lightroom pierden la telemetría del dron, y
+      // es mejor no mostrar el dato que inventarlo.
+      altura: z.number().min(0).optional(),
       // Inclinación de la cámara en grados (GimbalPitchDegree en los metadatos DJI).
-      // −90 = mirando recto hacia abajo, 0 = al horizonte.
-      camara: z.number().min(-90).max(30).default(-90),
+      // −90 = mirando recto hacia abajo, 0 = al horizonte. Opcional, por lo mismo.
+      camara: z.number().min(-90).max(30).optional(),
+      // Posición en el cuaderno (1 = primera). Sin orden, va detrás por fecha.
+      orden: z.number().int().min(1).optional(),
       foto: image(),
       // Texto alternativo: describe lo que se ve. Si falta ca o en, se usa el castellano.
       descripcion: z.object({ es: texto, ca: texto.optional(), en: texto.optional() }),

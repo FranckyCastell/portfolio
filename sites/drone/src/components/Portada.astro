@@ -16,14 +16,22 @@ const t = textos[idioma];
 const [abajo, arriba] = t.portada.titulo;
 const zona = [vuelo.region, vuelo.paisNombre].filter(Boolean).join(', ');
 const grados = [0, -10, -20, -30, -40, -50, -60, -70, -80, -90];
+// Inclinación inicial del plano según el ángulo real de la cámara: una foto cenital
+// (−90°) empieza muy inclinada; una casi horizontal (−9°) apenas, porque ya enseña
+// su propio horizonte. Sin dato, se asume cenital.
+const camara = vuelo.camara ?? -90;
+const inclinacion = Math.round(68 * Math.min(1, Math.abs(camara) / 90));
+const bruma = (inclinacion / 68).toFixed(2);
 ---
 
 <section
   id="inicio"
   aria-labelledby="titulo-portada"
   data-tema="oscuro"
-  data-alt={vuelo.altura}
-  data-cam={vuelo.camara}
+  data-alt={vuelo.altura ?? ''}
+  data-cam={vuelo.camara ?? ''}
+  data-inclinacion={inclinacion}
+  style={`--inclinacion:${inclinacion}deg;--bruma:${bruma}`}
   data-estados={JSON.stringify([t.hud.listo, t.hud.despegando, t.hud.camara, t.hud.enVuelo])}
   class="portada relative isolate h-svh min-h-[600px] overflow-hidden bg-abismo text-cal"
 >
@@ -100,9 +108,9 @@ const grados = [0, -10, -20, -30, -40, -50, -60, -70, -80, -90];
     <dl class="telemetria absolute right-4 bottom-3 left-4 flex flex-wrap items-end justify-end gap-x-6 gap-y-1 text-cal sm:justify-between">
       <div class="hidden sm:block"><dt class="inline text-niebla">{`${t.vuelo} `}</dt><dd class="inline">{vuelo.numero}</dd></div>
       <div class="flex gap-x-6">
-        <div><dt class="inline text-niebla">{`${t.hud.alt} `}</dt><dd class="inline"><span data-t-alt>{vuelo.altura.toFixed(1)}</span><span class="normal-case">{' m'}</span></dd></div>
+        <div><dt class="inline text-niebla">{`${t.hud.alt} `}</dt><dd class="inline"><span data-t-alt>{vuelo.altura?.toFixed(1) ?? '—'}</span><span class="normal-case">{' m'}</span></dd></div>
         <div><dt class="inline text-niebla">{`${t.hud.vs} `}</dt><dd class="inline"><span data-t-vs>0.0</span><span class="normal-case">{' m/s'}</span></dd></div>
-        <div><dt class="inline text-niebla">{`${t.hud.cam} `}</dt><dd class="inline"><span data-t-cam>{vuelo.camara}</span>°</dd></div>
+        <div><dt class="inline text-niebla">{`${t.hud.cam} `}</dt><dd class="inline"><span data-t-cam>{vuelo.camara ?? '—'}</span>°</dd></div>
       </div>
     </dl>
   </div>
@@ -180,10 +188,13 @@ const grados = [0, -10, -20, -30, -40, -50, -60, -70, -80, -90];
     portada en su estado final a los 10 s.
   */
   :global(.intro) .plano {
-    transform: rotateX(68deg) scale(2.2);
+    transform: rotateX(var(--inclinacion)) scale(2.2);
     animation: rescate-plano 0s 10s forwards;
   }
-  :global(.intro) .bruma,
+  :global(.intro) .bruma {
+    opacity: var(--bruma);
+    animation: rescate-ocultar 0s 10s forwards;
+  }
   :global(.intro) .horizonte {
     opacity: 1;
     animation: rescate-ocultar 0s 10s forwards;
@@ -211,8 +222,14 @@ const grados = [0, -10, -20, -30, -40, -50, -60, -70, -80, -90];
   const portada = document.querySelector<HTMLElement>('.portada');
 
   if (portada && !reducido) {
-    const alt = Number(portada.dataset.alt ?? 100);
-    const cam = Number(portada.dataset.cam ?? -90);
+    // Sin telemetría en la foto de portada, la animación sube y baja la cámara igual,
+    // pero el HUD termina en "—" en vez de inventar cifras.
+    const conAlt = portada.dataset.alt !== '';
+    const conCam = portada.dataset.cam !== '';
+    const alt = conAlt ? Number(portada.dataset.alt) : 100;
+    const cam = conCam ? Number(portada.dataset.cam) : -90;
+    const inclinacion = Number(portada.dataset.inclinacion ?? 68);
+    const bruma = inclinacion / 68;
     const estados: string[] = JSON.parse(portada.dataset.estados ?? '[]');
     const q = <T extends Element = HTMLElement>(s: string) => portada.querySelector<T>(s)!;
     const plano = q('[data-plano]');
@@ -230,9 +247,9 @@ const grados = [0, -10, -20, -30, -40, -50, -60, -70, -80, -90];
 
     const subida = { alt: 0, vs: 0, cam: 0 };
     const pintar = () => {
-      tAlt.textContent = subida.alt.toFixed(1);
+      tAlt.textContent = conAlt ? subida.alt.toFixed(1) : '—';
       tVs.textContent = subida.vs.toFixed(1);
-      tCam.textContent = subida.cam === 0 ? '0' : `−${Math.abs(Math.round(subida.cam))}`;
+      tCam.textContent = !conCam ? '—' : Math.round(subida.cam) === 0 ? '0' : `−${Math.abs(Math.round(subida.cam))}`;
     };
 
     const tl = createTimeline({ autoplay: false, defaults: { ease: 'inOutSine' } })
@@ -241,16 +258,16 @@ const grados = [0, -10, -20, -30, -40, -50, -60, -70, -80, -90];
       .add(portada.querySelector('[data-horizonte]')!, { opacity: [0, 1], duration: 400 }, 150)
       .call(fijarEstado(1), 650)
       // 1. Despega: el suelo se aleja (la foto se encoge) con la cámara aún al horizonte.
-      .add(plano, { scale: [2.2, 1.45], duration: 2100, ease: 'inOutQuad' }, 650)
+      .add(plano, { rotateX: [inclinacion, inclinacion], scale: [2.2, 1.45], duration: 2100, ease: 'inOutQuad' }, 650)
       .add(subida, { alt, duration: 2100, ease: 'inOutQuad', onUpdate: pintar }, 650)
       .add(subida, { vs: [{ to: 4.8, duration: 700, ease: 'outQuad' }, { to: 0, duration: 1400, ease: 'inQuad' }], onUpdate: pintar }, 650)
       .call(fijarEstado(2), 2250)
       // 2. Baja la cámara a −90°: el plano se aplana y el horizonte sale por arriba.
-      .add(plano, { rotateX: [68, 0], scale: [1.45, 1], duration: 1500, ease: 'inOutCubic' }, 2250)
+      .add(plano, { rotateX: [inclinacion, 0], scale: [1.45, 1], duration: 1500, ease: 'inOutCubic' }, 2250)
       .add(subida, { cam, duration: 1500, ease: 'inOutCubic', onUpdate: pintar }, 2250)
       .add(portada.querySelector('[data-marcador-cam]')!, { top: ['0%', `${(Math.abs(cam) / 90) * 100}%`], duration: 1500, ease: 'inOutCubic' }, 2250)
       .add(portada.querySelector('[data-horizonte]')!, { y: ['0vh', '-60vh'], opacity: [1, 0], duration: 1300, ease: 'inCubic' }, 2250)
-      .add(portada.querySelector('[data-bruma]')!, { opacity: [1, 0], duration: 1100, ease: 'inQuad' }, 2400)
+      .add(portada.querySelector('[data-bruma]')!, { opacity: [bruma, 0], duration: 1100, ease: 'inQuad' }, 2400)
       // 3. Encuadre fijado y disparo.
       .add(portada.querySelector('[data-mira]')!, { scale: [1.5, 1], opacity: [0.4, 1], duration: 500, ease: 'outBack' }, 3600)
       .add(portada.querySelector('[data-flash]')!, { opacity: [0, 0.55, 0], duration: 380, ease: 'outQuad' }, 3750)

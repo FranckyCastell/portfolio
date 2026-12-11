@@ -21,7 +21,7 @@ Contexto para agentes que trabajen en `sites/drone`. Las reglas del monorepo est
 | TypeScript | 6.0.3 | No subas a la 7: `@astrojs/check` 0.9.12 solo acepta `^5 \|\| ^6` |
 | d3-geo / topojson-client / world-atlas | 3.1.2 / 3.1.0 / 2.0.2 | Solo en build (mapas del mundo y de Menorca) |
 | Fuentes | Big Shoulders, B612, B612 Mono, Newsreader | Fontsource, autoalojadas |
-| sharp | 0.35.6 | Imágenes y placeholders |
+| sharp | 0.35.6 | Imágenes |
 | Cloudflare | Worker `drone`, Static Assets | Custom Domain `mydrone.francastell.com` en `wrangler.toml` |
 
 Versiones exactas (`--save-exact`). No añadas dependencias sin una razón clara.
@@ -49,7 +49,7 @@ npm run menorca        # regenera src/data/menorca.json desde OpenStreetMap
 | --- | --- |
 | `src/i18n/textos.ts` | **Todos** los textos de la interfaz, incluidos los estados del HUD. `es` define el tipo `Textos`; `ca` y `en` deben cumplirlo |
 | `src/config.ts` | Correo, Instagram, `formEndpoint` e `indexar` |
-| `src/content.config.ts` | Esquema de `vuelos` (`pais` ISO, `camara`, `descripcion.{es,ca,en}`, `ejemplo`) |
+| `src/content.config.ts` | Esquema de `vuelos` (`pais` ISO, `altura` y `camara` opcionales, `orden`, `descripcion.{es,ca,en}`) |
 | `src/lib/vuelos.ts` | `getVuelos(idioma)`: orden cronológico, número de vuelo, país traducido y texto alternativo |
 | `src/components/Inicio.astro` | La página completa; `pages/index.astro`, `ca/index.astro` y `en/index.astro` solo eligen el idioma |
 | `src/components/Portada.astro` | Despegue: escena 3D (cielo, plano con la foto, bruma) + HUD + línea de tiempo |
@@ -105,7 +105,9 @@ npm run menorca        # regenera src/data/menorca.json desde OpenStreetMap
 - **Datos calculados, no inventados**: los km de la ruta (en línea recta), la distancia Ciutadella–Barcelona y las coordenadas salen de d3-geo en build.
 - **Costa de Menorca**: © colaboradores de OpenStreetMap (ODbL). La atribución está en el pie del mapa; no la quites.
 - **Fotos en `src/`, nunca en `public/`**: el build quita EXIF/XMP. Las coordenadas se redondean al minuto (`coordenada()`); no aumentes la precisión.
-- **`indexar = false`** mientras haya vuelos con `ejemplo: true`.
+- **`indexar`**: sigue en `false` hasta que el propietario dé por buena la bio. Cámbialo solo si él lo pide.
+- **Telemetría**: `altura` y `camara` solo se rellenan con datos del propio archivo (Lightroom los borra). No los estimes; sin dato, la web muestra «—».
+- **Nombres de lugar**: pon solo lo que se puede comprobar (GPS, inscripciones, monumentos inequívocos). Si dudas, usa la ciudad.
 
 ## Changelog
 
