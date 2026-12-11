@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600" font-family="DejaVu Sans, sans-serif">
+  <!-- Fuente del diagrama de docs/arquitectura.png. Para regenerar el PNG (desde sites/drone):
+       node -e "require('sharp')('docs/arquitectura.svg',{density:144}).png().toFile('docs/arquitectura.png')" -->
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#b0136e"/>
+    </marker>
+    <style>
+      .caja { fill: #f5f7f6; stroke: #13203a; stroke-width: 1.5; }
+      .oscura { fill: #0b1322; stroke: #0b1322; }
+      .etq { font-family: 'DejaVu Sans Mono', monospace; font-size: 12px; letter-spacing: 1px; fill: #b0136e; }
+      .etq-c { font-family: 'DejaVu Sans Mono', monospace; font-size: 12px; letter-spacing: 1px; fill: #f06bb5; }
+      .tit { font-size: 19px; font-weight: bold; fill: #13203a; }
+      .tit-c { font-size: 19px; font-weight: bold; fill: #e8ecea; }
+      .txt { font-size: 14px; fill: #56627a; }
+      .txt-c { font-size: 14px; fill: #b7c2c0; }
+      .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 13px; fill: #13203a; }
+      .linea { stroke: #b0136e; stroke-width: 2; fill: none; marker-end: url(#flecha); }
+      .discontinua { stroke-dasharray: 6 5; }
+      .nota { font-family: 'DejaVu Sans Mono', monospace; font-size: 12px; fill: #56627a; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="600" fill="#e8ecea"/>
+
+  <path d="M52 28 L66 52 H38 Z" fill="none" stroke="#b0136e" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="52" cy="44" r="3" fill="#b0136e"/>
+  <text x="80" y="48" class="tit">COTA 120 — de la carpeta sites/drone a drone.francastell.com</text>
+  <line x1="40" y1="76" x2="1360" y2="76" stroke="#13203a" stroke-width="1"/>
+
+  <!-- Fila 1: código y build -->
+  <g>
+    <rect x="40" y="120" width="280" height="200" class="caja"/>
+    <text x="60" y="150" class="etq">ENTRADA · sites/drone/</text>
+    <text x="60" y="180" class="tit">Contenido</text>
+    <text x="60" y="210" class="mono">src/content/vuelos/</text>
+    <text x="60" y="231" class="txt">un .yaml + su .jpg por vuelo</text>
+    <text x="60" y="260" class="mono">src/i18n/textos.ts</text>
+    <text x="60" y="281" class="txt">textos en es · ca · en</text>
+    <text x="60" y="306" class="mono">src/config.ts</text>
+  </g>
+
+  <g>
+    <rect x="370" y="120" width="380" height="200" class="caja"/>
+    <text x="390" y="150" class="etq">BUILD · Workers Builds (push a main)</text>
+    <text x="390" y="180" class="tit">Astro 7 + Tailwind 4</text>
+    <text x="390" y="210" class="txt">3 páginas: /, /ca/, /en/ (+ 404 por idioma)</text>
+    <text x="390" y="234" class="txt">Fotos → WebP responsive sin EXIF/GPS</text>
+    <text x="390" y="258" class="txt">Mapa del mundo a SVG en build (d3-geo)</text>
+    <text x="390" y="282" class="txt">sitemap.xml con hreflang, robots.txt</text>
+    <text x="390" y="306" class="nota">root directory: /sites/drone/</text>
+  </g>
+
+  <g>
+    <rect x="800" y="120" width="250" height="200" class="caja"/>
+    <text x="820" y="150" class="etq">SALIDA</text>
+    <text x="820" y="180" class="tit">dist/</text>
+    <text x="820" y="210" class="txt">HTML estático, CSS y WebP</text>
+    <text x="820" y="234" class="txt">JS mínimo: altímetro,</text>
+    <text x="820" y="256" class="txt">visor y formulario</text>
+    <text x="820" y="286" class="mono">public/_headers</text>
+    <text x="820" y="306" class="nota">caché y cabeceras</text>
+  </g>
+
+  <g>
+    <rect x="1100" y="120" width="260" height="200" class="caja"/>
+    <text x="1120" y="150" class="etq">CLOUDFLARE</text>
+    <text x="1120" y="180" class="tit">Worker "drone"</text>
+    <text x="1120" y="210" class="txt">Solo Static Assets,</text>
+    <text x="1120" y="232" class="txt">sin script ni servidor</text>
+    <text x="1120" y="262" class="mono">drone.francastell.com</text>
+    <text x="1120" y="284" class="txt">Custom Domain (DNS y</text>
+    <text x="1120" y="306" class="txt">certificado automáticos)</text>
+  </g>
+
+  <path d="M320 220 H364" class="linea"/>
+  <path d="M750 220 H794" class="linea"/>
+  <path d="M1050 220 H1094" class="linea"/>
+
+  <!-- Fila 2: visita y contacto -->
+  <g>
+    <rect x="1100" y="390" width="260" height="140" class="caja oscura"/>
+    <text x="1120" y="420" class="etq-c">VISITA</text>
+    <text x="1120" y="450" class="tit-c">Navegador</text>
+    <text x="1120" y="480" class="txt-c">Ve el cuaderno y el mapa</text>
+    <text x="1120" y="502" class="txt-c">y rellena el formulario</text>
+  </g>
+
+  <g>
+    <rect x="690" y="390" width="360" height="140" class="caja"/>
+    <text x="710" y="420" class="etq">CONTACTO</text>
+    <text x="710" y="450" class="tit">Formulario</text>
+    <text x="710" y="480" class="mono">formEndpoint</text>
+    <text x="830" y="480" class="txt">→ servicio externo</text>
+    <text x="710" y="504" class="mono">vacío</text>
+    <text x="830" y="504" class="txt">→ mailto: del visitante</text>
+  </g>
+
+  <g>
+    <rect x="320" y="390" width="320" height="140" class="caja"/>
+    <text x="340" y="420" class="etq">DESTINO · Email Routing</text>
+    <text x="340" y="450" class="tit">hola@francastell.com</text>
+    <text x="340" y="480" class="txt">Cloudflare lo reenvía al correo</text>
+    <text x="340" y="502" class="txt">personal de Francesc</text>
+  </g>
+
+  <path d="M1230 320 V384" class="linea"/>
+  <path d="M1100 460 H1056" class="linea"/>
+  <path d="M690 460 H646" class="linea discontinua"/>
+
+  <text x="40" y="570" class="nota">Independiente de los Workers "portfolio" y "aiops-landing": un despliegue roto de una web no tumba las otras. Coordenadas redondeadas al minuto (≈1,8 km).</text>
+</svg>

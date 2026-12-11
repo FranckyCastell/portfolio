@@ -1,0 +1,168 @@
+---
+// Altímetro fijo en el borde derecho (solo escritorio). Muestra la altura y la
+// posición del vuelo que está en pantalla. Cualquier elemento con data-hud-alt
+// lo actualiza al cruzar el centro del viewport.
+// Es decorativo (aria-hidden): los mismos datos están en el pie de cada foto.
+import { textos } from '../i18n/textos';
+import type { Idioma } from '../i18n/idiomas';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const TECHO = 120;
+const marcas = Array.from({ length: TECHO / 5 + 1 }, (_, i) => i * 5);
+const rotulos = [0, 30, 60, 90];
+---
+
+<aside
+  data-altimetro
+  aria-hidden="true"
+  class="altimetro pointer-events-none fixed inset-y-0 right-0 z-30 hidden w-22 flex-col items-center justify-center border-l border-curva bg-bruma text-tinta transition-colors duration-700 lg:flex"
+>
+  <p class="telemetria text-magenta">{textos[idioma].altimetro.techo}</p>
+  <div class="relative mt-5 h-[44svh] w-full">
+    {
+      marcas.map((m) => (
+        <span
+          class:list={['absolute right-0 h-px', m % 10 === 0 ? 'w-4 bg-current/45' : 'w-2 bg-current/25']}
+          style={`bottom:${(m / TECHO) * 100}%`}
+        />
+      ))
+    }
+    <span class="absolute right-0 h-0.5 w-7 bg-magenta" style="bottom:100%"></span>
+    <span class="telemetria absolute right-9 translate-y-1/2 text-magenta" style="bottom:100%">{TECHO}</span>
+    {
+      rotulos.map((r) => (
+        <span class="telemetria absolute right-6 translate-y-1/2 text-[10px] opacity-55" style={`bottom:${(r / TECHO) * 100}%`}>
+          {r}
+        </span>
+      ))
+    }
+
+    <div data-marcador class="marcador absolute inset-0" style="--alt: 0">
+      <div class="absolute top-0 left-2 flex -translate-y-1/2 items-center">
+        <svg class="size-3 text-magenta" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"></path></svg>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-5 font-mono text-2xl leading-none tabular-nums [font-stretch:87.5%]">
+    <span data-hud-valor>0</span><span class="text-xs"> m</span>
+  </p>
+  <p class="telemetria mt-3 text-center" data-hud-num>&nbsp;</p>
+  <p class="telemetria mt-1 opacity-60" data-hud-lat>&nbsp;</p>
+  <p class="telemetria opacity-60" data-hud-lon>&nbsp;</p>
+</aside>
+
+<style>
+  .marcador {
+    transform: translateY(calc((1 - var(--alt)) * 100%));
+    transition: transform 0.9s var(--ease-vuelo);
+  }
+  .altimetro[data-despegando] .marcador {
+    transition-duration: 2.4s;
+  }
+  .altimetro.sobre-oscuro {
+    background-color: var(--color-noche);
+    color: var(--color-bruma);
+    border-color: color-mix(in oklab, var(--color-bruma) 15%, transparent);
+  }
+</style>
+
+<script>
+  const TECHO = 120;
+  const rail = document.querySelector<HTMLElement>('[data-altimetro]');
+  const marcador = rail?.querySelector<HTMLElement>('[data-marcador]');
+  const valor = rail?.querySelector<HTMLElement>('[data-hud-valor]');
+  const num = rail?.querySelector<HTMLElement>('[data-hud-num]');
+  const lat = rail?.querySelector<HTMLElement>('[data-hud-lat]');
+  const lon = rail?.querySelector<HTMLElement>('[data-hud-lon]');
+  const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let actual = 0;
+  let frame = 0;
+  let primera = true;
+
+  function contar(destino: number, duracion: number) {
+    if (!valor) return;
+    cancelAnimationFrame(frame);
+    if (sinMovimiento) {
+      actual = destino;
+      valor.textContent = String(destino);
+      return;
+    }
+    const inicio = actual;
+    const t0 = performance.now();
+    const paso = (t: number) => {
+      const p = Math.min(1, (t - t0) / duracion);
+      const e = 1 - Math.pow(1 - p, 3);
+      actual = Math.round(inicio + (destino - inicio) * e);
+      valor.textContent = String(actual);
+      if (p < 1) frame = requestAnimationFrame(paso);
+    };
+    frame = requestAnimationFrame(paso);
+  }
+
+  function fijar(el: HTMLElement) {
+    if (!rail || !marcador) return;
+    const alt = Number(el.dataset.hudAlt ?? 0);
+    const duracion = primera ? 2400 : 900;
+    if (primera) rail.setAttribute('data-despegando', '');
+    else rail.removeAttribute('data-despegando');
+    primera = false;
+    // Doble rAF para que el navegador pinte el estado inicial (0 m) antes de subir.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        marcador.style.setProperty('--alt', String(Math.min(alt, TECHO) / TECHO));
+      }),
+    );
+    contar(alt, duracion);
+    // Espacio duro si falta el dato, para que el instrumento no cambie de altura.
+    if (num) num.textContent = el.dataset.hudNum || '\u00a0';
+    if (lat) lat.textContent = el.dataset.hudLat || '\u00a0';
+    if (lon) lon.textContent = el.dataset.hudLon || '\u00a0';
+    rail.classList.toggle('sobre-oscuro', el.dataset.hudOscuro !== undefined);
+  }
+
+  if (rail) {
+    // El vuelo activo es el elemento [data-hud-alt] más cercano al centro de la
+    // pantalla. Si no hay ninguno visible (p. ej. en el mapa), se mantiene el último.
+    const objetivos = [...document.querySelectorAll<HTMLElement>('[data-hud-alt]')];
+    const escritorio = matchMedia('(min-width: 1024px)');
+    let activo: HTMLElement | null = null;
+    let pendiente = false;
+
+    const evaluar = () => {
+      pendiente = false;
+      if (!escritorio.matches) return;
+      const alto = innerHeight;
+      const centro = alto / 2;
+      let mejor: HTMLElement | null = null;
+      let distancia = Infinity;
+      for (const el of objetivos) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom <= 0 || r.top >= alto) continue;
+        const d = r.top > centro ? r.top - centro : r.bottom < centro ? centro - r.bottom : 0;
+        if (d < distancia) {
+          distancia = d;
+          mejor = el;
+        }
+      }
+      if (mejor && mejor !== activo) {
+        activo = mejor;
+        fijar(mejor);
+      }
+    };
+    const programar = () => {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(evaluar);
+    };
+
+    addEventListener('scroll', programar, { passive: true });
+    addEventListener('resize', programar);
+    escritorio.addEventListener('change', programar);
+    evaluar();
+  }
+</script>

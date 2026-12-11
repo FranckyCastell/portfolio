@@ -7,7 +7,7 @@
 Personal site and AIOps service landing for a Cloud Engineer working on
 multi-account AWS, Terraform and AI operations.
 
-[Portfolio](https://francastell.com) · [AIOps](https://aiops.francastell.com) · [Stack](#stack) · [Deploy](#deploy)
+[Portfolio](https://francastell.com) · [AIOps](https://aiops.francastell.com) · [Drone](https://drone.francastell.com) · [Stack](#stack) · [Deploy](#deploy)
 
 </div>
 
@@ -15,12 +15,13 @@ multi-account AWS, Terraform and AI operations.
 
 ## Overview
 
-Two surfaces, one repository, two deployments:
+Three surfaces, one repository, three deployments:
 
 | Surface | Audience | Job | Worker |
 | :--- | :--- | :--- | :--- |
 | `francastell.com` | Hiring managers, recruiters, engineers | Show the work and get interviews | `portfolio` |
 | `aiops.francastell.com` | CTOs, platform leads, SRE leads | Explain a read-only AIOps service and open a conversation | `aiops-landing` |
+| `drone.francastell.com` | Businesses and people in Menorca and Barcelona | Aerial photography (Cota 120) in es/ca/en, get commissions | `drone` |
 
 The portfolio is a static, editorial site: home, about, experience, projects,
 stack, contact, 404, plus dynamic `robots.txt` and `sitemap.xml`. The AIOps
@@ -29,14 +30,17 @@ landing is a single page with a canvas simulation of an incident investigation.
 No client-side framework. No database. Two workers serving static assets, one
 `<canvas>` animation and a shared design system.
 
-Why two workers: a broken AIOps deploy must not be able to take the portfolio
-down. They share `packages/ui` (tokens, fonts) but build and deploy separately.
+Why separate workers: a broken deploy of one site must not be able to take the
+others down. Portfolio and AIOps share `packages/ui` (tokens, fonts); the drone
+site has its own visual identity and does not use it. Each site builds and
+deploys on its own. The drone site is documented in
+[`sites/drone/README.md`](sites/drone/README.md) (in Spanish).
 
 ## Stack
 
 | Layer | Choice |
 | :--- | :--- |
-| Framework | Astro 5.18 (static output) |
+| Framework | Astro 5.18 (static output); Astro 7.5 for `sites/drone` |
 | Styling | Tailwind CSS v4 (`@theme`, `@utility`, `@custom-variant`) |
 | Language | TypeScript (strict) |
 | Fonts | Inter, Inter Tight, JetBrains Mono (self-hosted woff2) |
@@ -85,13 +89,18 @@ down. They share `packages/ui` (tokens, fonts) but build and deploy separately.
 │   │   │   ├── styles/global.css   # imports the shared theme + Tailwind sources
 │   │   │   └── worker.ts           # workers.dev + /aiops redirects
 │   │   └── wrangler.toml
-│   └── aiops/                      # Worker `aiops-landing` → aiops.francastell.com
-│       ├── public/                 # fonts + favicons used by the landing
-│       ├── src/
-│       │   ├── pages/index.astro   # service landing + canvas animation
-│       │   ├── layouts/LandingLayout.astro
-│       │   └── styles/global.css
-│       └── wrangler.toml           # declares the route in the repo
+│   ├── aiops/                      # Worker `aiops-landing` → aiops.francastell.com
+│   │   ├── public/                 # fonts + favicons used by the landing
+│   │   ├── src/
+│   │   │   ├── pages/index.astro   # service landing + canvas animation
+│   │   │   ├── layouts/LandingLayout.astro
+│   │   │   └── styles/global.css
+│   │   └── wrangler.toml           # declares the route in the repo
+│   └── drone/                      # Worker `drone` → drone.francastell.com
+│       ├── src/i18n/               # es / ca / en strings
+│       ├── src/content/vuelos/     # one .yaml + .jpg per photo
+│       ├── docs/                   # architecture diagram
+│       └── wrangler.toml           # Custom Domain declared in the repo
 ├── packages/
 │   └── ui/                         # @francastell/ui
 │       ├── theme.css               # OKLCH tokens, @theme, @utility, @font-face
@@ -110,8 +119,10 @@ export PATH="$HOME/.nvm/versions/node/v24.12.0/bin:$PATH"
 npm install
 npm run dev            # portfolio on http://localhost:4321
 npm run dev:aiops      # AIOps landing on http://localhost:4321
-npm run build          # builds both sites
+npm run dev:drone      # drone site on http://localhost:4321
+npm run build          # builds all three sites
 npm run build:aiops    # only the AIOps landing
+npm run build:drone    # only the drone site
 npm run preview        # serves the workspace you pass with -w
 npm run check          # astro check on every workspace
 ```
@@ -125,15 +136,18 @@ Workers Builds. Push to `main`, nothing else.
 | :--- | :--- | :--- | :--- |
 | `portfolio` | `/sites/portfolio/` | `npm run build` | `npx wrangler deploy` |
 | `aiops-landing` | `/sites/aiops/` | `npm run build` | `npx wrangler deploy` |
+| `drone` | `/sites/drone/` | `npm run build` | `npx wrangler deploy` |
 
-Build watch paths: `sites/<site>/**` and `packages/**`, so a change in the
-shared theme rebuilds both and a page change rebuilds only its site.
+Build watch paths: `sites/<site>/**` and `packages/**` (`drone` watches only
+`sites/drone/**`), so a change in the shared theme rebuilds portfolio and
+AIOps, and a page change rebuilds only its site.
 
 Routing:
 
 - `francastell.com` — Workers Custom Domain on `portfolio` (dashboard).
 - `www.francastell.com` — CNAME to the apex, `301` handled by Cloudflare.
 - `aiops.francastell.com` — route declared in `sites/aiops/wrangler.toml`.
+- `drone.francastell.com` — Custom Domain declared in `sites/drone/wrangler.toml`; Cloudflare creates the DNS record and certificate on deploy.
 - `francastell.com/aiops` — `301` to the subdomain, from `sites/portfolio/src/worker.ts`.
 
 See `.agents/skills/deploy-cloudflare/SKILL.md` for details and verification.

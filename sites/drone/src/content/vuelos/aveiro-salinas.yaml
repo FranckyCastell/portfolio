@@ -1,0 +1,15 @@
+# EJEMPLO — sustituye datos y foto por los de un vuelo tuyo, y borra la línea "ejemplo".
+lugar: Salinas de Aveiro
+region: Ria de Aveiro
+pais: PT
+fecha: 2025-06-30
+lat: 40.64
+lon: -8.66
+altura: 95
+foto: ./aveiro-salinas.jpg
+descripcion:
+  es: "Estanques de sal rectangulares en tonos rosa, blanco y turquesa, separados por diques de tierra y cruzados por un canal."
+  ca: "Basses de sal rectangulars en tons rosa, blanc i turquesa, separades per dics de terra i travessades per un canal."
+  en: "Rectangular salt pans in pink, white and turquoise, divided by earth dykes and crossed by a channel."
+destacada: true
+ejemplo: true

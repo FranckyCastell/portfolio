@@ -1,0 +1,14 @@
+# EJEMPLO — sustituye datos y foto por los de un vuelo tuyo, y borra la línea "ejemplo".
+lugar: Jatiluwih
+region: Bali
+pais: ID
+fecha: 2026-02-10
+lat: -8.37
+lon: 115.13
+altura: 90
+foto: ./bali-arrozales.jpg
+descripcion:
+  es: "Bancales de arroz en curva, unos verdes y otros inundados, con una fila de palmeras sobre uno de los muros."
+  ca: "Feixes d'arròs en corba, unes verdes i d'altres inundades, amb una filera de palmeres damunt d'un dels murs."
+  en: "Curving rice terraces, some green and some flooded, with a row of palm trees along one of the walls."
+ejemplo: true

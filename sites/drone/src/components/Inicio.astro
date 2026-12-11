@@ -1,0 +1,42 @@
+---
+// La página completa en un idioma. src/pages/{index,ca/index,en/index}.astro solo eligen el idioma.
+import Base from '../layouts/Base.astro';
+import Altimetro from './Altimetro.astro';
+import Cabecera from './Cabecera.astro';
+import Portada from './Portada.astro';
+import Cuaderno from './Cuaderno.astro';
+import Mapa from './Mapa.astro';
+import Encargos from './Encargos.astro';
+import SobreMi from './SobreMi.astro';
+import Contacto from './Contacto.astro';
+import Pie from './Pie.astro';
+import { getVuelos, getPortada } from '../lib/vuelos';
+import type { Idioma } from '../i18n/idiomas';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+
+const vuelos = await getVuelos(idioma);
+if (vuelos.length === 0) {
+  throw new Error('No hay vuelos en src/content/vuelos/. Añade al menos uno (YAML + foto).');
+}
+const portada = getPortada(vuelos);
+---
+
+<Base idioma={idioma} imagen={portada.foto}>
+  <Altimetro idioma={idioma} />
+  <div class="lg:pr-22">
+    <Cabecera idioma={idioma} />
+    <main id="contenido">
+      <Portada vuelo={portada} idioma={idioma} />
+      <Cuaderno vuelos={vuelos} idioma={idioma} />
+      <Mapa vuelos={vuelos} idioma={idioma} />
+      <Encargos idioma={idioma} />
+      <SobreMi idioma={idioma} />
+      <Contacto idioma={idioma} />
+    </main>
+    <Pie idioma={idioma} />
+  </div>
+</Base>

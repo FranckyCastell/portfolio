@@ -1,0 +1,14 @@
+# EJEMPLO — sustituye datos y foto por los de un vuelo tuyo, y borra la línea "ejemplo".
+lugar: Erg Chebbi
+region: Merzouga
+pais: MA
+fecha: 2025-04-22
+lat: 31.14
+lon: -3.99
+altura: 85
+foto: ./erg-chebbi-dunas.jpg
+descripcion:
+  es: "Crestas de dunas naranjas con la ladera en sombra y una caravana de dromedarios que proyecta sombras alargadas."
+  ca: "Crestes de dunes taronges amb el vessant a l'ombra i una caravana de dromedaris que projecta ombres allargades."
+  en: "Orange dune crests with their slopes in shadow and a camel caravan casting long shadows."
+ejemplo: true

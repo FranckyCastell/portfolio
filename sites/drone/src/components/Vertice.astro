@@ -1,0 +1,12 @@
+---
+// Vértice geodésico: el triángulo con punto que marca una cota en los mapas topográficos.
+interface Props {
+  class?: string;
+}
+const { class: clase } = Astro.props;
+---
+
+<svg class={clase} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M12 3 L21.5 19.5 H2.5 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+  <circle cx="12" cy="14" r="2.1" fill="currentColor"></circle>
+</svg>

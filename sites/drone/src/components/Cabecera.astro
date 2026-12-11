@@ -1,0 +1,55 @@
+---
+import Vertice from './Vertice.astro';
+import SelectorIdioma from './SelectorIdioma.astro';
+import { marca } from '../config';
+import { textos } from '../i18n/textos';
+import type { Idioma } from '../i18n/idiomas';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = textos[idioma].nav;
+
+const enlaces = [
+  { href: '#cuaderno', texto: t.vuelos },
+  { href: '#mapa', texto: t.mapa },
+  { href: '#encargos', texto: t.encargos },
+  { href: '#quien', texto: t.quien },
+];
+---
+
+<header>
+  <div
+    class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-10 gap-y-4 px-5 pt-5 pb-2 lg:px-10 lg:pt-7"
+  >
+    <a href="#inicio" class="flex items-center gap-2.5 text-tinta">
+      <Vertice class="size-6 text-magenta" />
+      <span class="titular text-[1.05rem] tracking-[-0.01em] uppercase">{marca.nombre}</span>
+    </a>
+
+    <nav aria-label={t.etiqueta} class="order-last -mx-5 w-[calc(100%+2.5rem)] overflow-x-auto px-5 md:order-none md:mx-0 md:w-auto md:px-0">
+      <ul class="flex gap-7 font-mono text-xs tracking-wide whitespace-nowrap uppercase [font-stretch:87.5%]">
+        {
+          enlaces.map((e) => (
+            <li>
+              <a class="text-pizarra underline-offset-[6px] transition-colors hover:text-tinta hover:underline" href={e.href}>
+                {e.texto}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-5">
+      <SelectorIdioma idioma={idioma} />
+      <a
+        href="#contacto"
+        class="rounded-full border border-tinta px-4 py-2 font-mono text-xs tracking-wide whitespace-nowrap uppercase transition-colors [font-stretch:87.5%] hover:bg-tinta hover:text-bruma max-[380px]:hidden"
+      >
+        {t.contacto}
+      </a>
+    </div>
+  </div>
+</header>

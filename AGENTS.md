@@ -3,22 +3,25 @@
 ## Project
 
 Personal site of Francesc Castell, Cloud Engineer (AWS, Terraform, AI operations).
-One repository, two Astro sites and two Workers, so a bad AIOps deploy cannot
-take the portfolio down:
+One repository, three Astro sites and three Workers, so a bad deploy of one
+cannot take the others down:
 
 | Surface | Site | Worker | Audience | Job |
 | :--- | :--- | :--- | :--- | :--- |
 | `francastell.com` | `sites/portfolio` | `portfolio` | Hiring managers, recruiters | Portfolio, get interviews |
 | `aiops.francastell.com` | `sites/aiops` | `aiops-landing` | CTOs, platform leads | Service landing, open a conversation |
+| `drone.francastell.com` | `sites/drone` | `drone` | Businesses and people in Menorca and Barcelona | Aerial photography, get commissions |
 
 Static output. No backend, no database, no client-side framework. Shared design
 tokens live in `packages/ui` (`@francastell/ui`), consumed by npm workspaces.
+`sites/drone` is the exception: it has its own identity, its own tokens and its
+own `AGENTS.md` (in Spanish). Read `sites/drone/AGENTS.md` before touching it.
 
 ## Stack
 
 | Layer | Choice |
 | :--- | :--- |
-| Framework | Astro 5.18 (static) |
+| Framework | Astro 5.18 (static); `sites/drone` uses Astro 7.5 |
 | Styling | Tailwind CSS v4 (`@theme`, `@utility`; no `tailwind.config.ts`) |
 | Language | TypeScript strict |
 | Fonts | Self-hosted woff2 in `public/fonts/` |
@@ -35,9 +38,11 @@ export PATH="$HOME/.nvm/versions/node/v24.12.0/bin:$PATH"
 npm install
 npm run dev            # portfolio, http://localhost:4321
 npm run dev:aiops      # AIOps landing, http://localhost:4321
-npm run build          # both sites, must pass before commit
+npm run dev:drone      # drone site, http://localhost:4321
+npm run build          # all three sites, must pass before commit
 npm run build:aiops    # only sites/aiops
-npm run check          # astro check per workspace (red on main before this split)
+npm run build:drone    # only sites/drone
+npm run check          # astro check per workspace (aiops is red on main; portfolio and drone must stay at 0 errors)
 ```
 
 ## Structure
@@ -52,6 +57,10 @@ sites/aiops/         # AIOps worker: landing only
   src/pages/index.astro     # service landing + canvas script
   src/layouts/LandingLayout.astro  # minimal, noindex
   public/            # fonts and favicons the landing preloads
+sites/drone/         # drone worker: Cota 120, es/ca/en, own tokens and AGENTS.md
+  src/i18n/          # languages and every UI string
+  src/content/vuelos/  # one .yaml + .jpg per photo
+  wrangler.toml      # Custom Domain drone.francastell.com
 packages/ui/         # @francastell/ui → theme.css (tokens, @theme, @utility)
 ```
 
@@ -73,8 +82,9 @@ Full policy in `.agents/skills/site-content/SKILL.md`. Summary:
 3. Personal work in first person; team work as environment ("the platform I work on").
 4. Only `active` certifications are claimed; `in-progress` is "currently studying".
 5. No "LLMOps" for operations. It is AIOps.
-6. Portfolio in English; AIOps landing in Spanish.
+6. Portfolio in English; AIOps landing in Spanish; drone site in Spanish, Catalan and English.
 7. The AIOps landing stays `noindex` until the commercial decision is explicit.
+8. The drone site stays `noindex` (`indexar = false`) while it shows sample illustrations.
 
 ## Design system
 
@@ -119,10 +129,16 @@ pattern = "aiops.francastell.com/*"
 zone_name = "francastell.com"
 ```
 
-Routing lives in three places: the apex is a Workers Custom Domain managed in
-the dashboard, `www` is a CNAME to the apex, and the AIOps route is declared in
-`wrangler.toml`. `sites/portfolio/src/worker.ts` redirects `francastell.com/aiops`
+Routing lives in four places: the apex is a Workers Custom Domain managed in
+the dashboard, `www` is a CNAME to the apex, the AIOps route is declared in
+`sites/aiops/wrangler.toml`, and `drone.francastell.com` is a Custom Domain
+declared in `sites/drone/wrangler.toml` (`custom_domain = true`: Cloudflare
+creates the DNS record and certificate on deploy). `sites/portfolio/src/worker.ts` redirects `francastell.com/aiops`
 with a 301 so old links keep working.
+
+`drone` — `sites/drone/wrangler.toml`, root directory `/sites/drone/`, watch
+path `sites/drone/**` (it does not use `packages/`). Static assets only,
+`not_found_handling = "404-page"` (one 404 per language), `workers_dev = false`.
 
 ## Gotchas
 
@@ -142,6 +158,14 @@ with a 301 so old links keep working.
    inside the block.
 7. **Trailing slashes.** `drop-trailing-slash` keeps `/about` at 200 and
    redirects `/about/` to `/about`. Keep sitemap and canonical URLs consistent.
+   `sites/drone` uses `auto-trailing-slash` instead: its pages are folder
+   indexes (`/ca/`, `/en/`).
+8. **Two Astro majors.** `sites/drone` pins Astro 7.5; the other sites use 5.18.
+   npm nests Astro 7 in `sites/drone/node_modules`. Do not hoist or align them
+   without testing all three builds.
+9. **Workspace root deploy.** `npx wrangler deploy` fails from the repo root
+   ("application detection ... root of a workspace"). Every Workers Builds
+   trigger needs a site root directory.
 
 ## AIOps animation
 
@@ -172,6 +196,7 @@ Manual checks:
 
 - `/` and `/about`, `/experience`, `/projects`, `/stack`, `/contact` return 200.
 - `aiops.francastell.com` returns 200 and shows the landing.
+- `drone.francastell.com`, `/ca/` and `/en/` return 200; `/ca/x` returns the Catalan 404.
 - `francastell.com/aiops` returns 301 to the subdomain.
 - `sites/aiops/dist/` contains `index.html` (the landing is the site root now).
 - Both themes on the portfolio.

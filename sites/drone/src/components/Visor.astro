@@ -1,0 +1,181 @@
+---
+// Visor a pantalla completa para ver cada foto sin recortar.
+// Sin JavaScript, los enlaces del cuaderno abren directamente la imagen grande.
+import { textos } from '../i18n/textos';
+import type { Idioma } from '../i18n/idiomas';
+
+interface Dato {
+  src: string;
+  srcset: string;
+  w: number;
+  h: number;
+  numero: string;
+  lugar: string;
+  zona: string;
+  fecha: string;
+  altura: string;
+  lat: string;
+  lon: string;
+  alt: string;
+  altIdioma: string;
+}
+interface Props {
+  datos: Dato[];
+  idioma: Idioma;
+}
+const { datos, idioma } = Astro.props;
+const t = textos[idioma];
+const json = JSON.stringify(datos).replace(/</g, '\\u003c');
+const boton =
+  'grid size-11 place-items-center rounded-full border border-bruma/25 text-bruma transition-colors hover:border-bruma hover:bg-bruma/10';
+---
+
+<script type="application/json" id="visor-datos" set:html={json} />
+
+<dialog
+  id="visor"
+  aria-labelledby="visor-lugar"
+  data-vuelo={t.vuelo}
+  data-de={t.visor.de}
+  class="oscuro fixed inset-0 m-0 size-full max-h-none max-w-none border-0 bg-noche p-0 text-bruma backdrop:bg-noche"
+>
+  <div class="flex h-full flex-col">
+    <div class="flex items-center justify-between gap-4 px-5 py-4 lg:px-8">
+      <p class="telemetria text-magenta-claro" data-v="numero"></p>
+      <button type="button" data-cerrar class="telemetria rounded-full border border-bruma/25 px-4 py-2.5 transition-colors hover:border-bruma">
+        {t.visor.cerrar}
+      </button>
+    </div>
+
+    <div data-escenario class="relative flex min-h-0 flex-1 items-center justify-center px-3 sm:px-20">
+      <img data-v="img" alt="" class="max-h-full max-w-full object-contain" decoding="async" />
+      <button type="button" data-anterior aria-label={t.visor.anterior} class:list={[boton, 'absolute top-1/2 left-3 -translate-y-1/2 max-sm:hidden']}>
+        <svg viewBox="0 0 20 20" class="size-4" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+      </button>
+      <button type="button" data-siguiente aria-label={t.visor.siguiente} class:list={[boton, 'absolute top-1/2 right-3 -translate-y-1/2 max-sm:hidden']}>
+        <svg viewBox="0 0 20 20" class="size-4" aria-hidden="true"><path d="m7.5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+      </button>
+    </div>
+
+    <div class="grid gap-5 px-5 pt-5 pb-6 lg:grid-cols-12 lg:items-end lg:gap-8 lg:px-8">
+      <div class="lg:col-span-4">
+        <h2 id="visor-lugar" class="toponimo text-3xl" data-v="lugar"></h2>
+        <p class="mt-1 text-bruma/65" data-v="zona"></p>
+      </div>
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 lg:col-span-5">
+        <div><dt class="telemetria text-bruma/50">{t.visor.fecha}</dt><dd class="telemetria mt-1" data-v="fecha"></dd></div>
+        <div><dt class="telemetria text-bruma/50">{t.visor.altura}</dt><dd class="telemetria mt-1 normal-case" data-v="altura"></dd></div>
+        <div><dt class="telemetria text-bruma/50">{t.visor.latitud}</dt><dd class="telemetria mt-1" data-v="lat"></dd></div>
+        <div><dt class="telemetria text-bruma/50">{t.visor.longitud}</dt><dd class="telemetria mt-1" data-v="lon"></dd></div>
+      </dl>
+      <div class="flex items-center justify-between gap-3 lg:col-span-3 lg:justify-end">
+        <div class="flex gap-2 sm:hidden">
+          <button type="button" data-anterior aria-label={t.visor.anterior} class={boton}>
+            <svg viewBox="0 0 20 20" class="size-4" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+          </button>
+          <button type="button" data-siguiente aria-label={t.visor.siguiente} class={boton}>
+            <svg viewBox="0 0 20 20" class="size-4" aria-hidden="true"><path d="m7.5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+          </button>
+        </div>
+        <a
+          href="#contacto"
+          data-motivo="copia"
+          data-pedir
+          class="rounded-full bg-magenta-claro px-5 py-3 font-mono text-xs tracking-wide text-noche uppercase transition-colors [font-stretch:87.5%] hover:bg-bruma"
+        >
+          {t.visor.pedir}
+        </a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  interface Dato {
+    src: string;
+    srcset: string;
+    w: number;
+    h: number;
+    numero: string;
+    lugar: string;
+    zona: string;
+    fecha: string;
+    altura: string;
+    lat: string;
+    lon: string;
+    alt: string;
+    altIdioma: string;
+  }
+
+  const visor = document.querySelector<HTMLDialogElement>('#visor');
+  const fuente = document.querySelector('#visor-datos');
+
+  if (visor && fuente?.textContent) {
+    const datos: Dato[] = JSON.parse(fuente.textContent);
+    const palabraVuelo = visor.dataset.vuelo ?? '';
+    const palabraDe = visor.dataset.de ?? '/';
+    const campo = (nombre: string) => visor.querySelector<HTMLElement>(`[data-v="${nombre}"]`)!;
+    const img = campo('img') as HTMLImageElement;
+    const pedir = visor.querySelector<HTMLAnchorElement>('[data-pedir]')!;
+    let indice = 0;
+
+    const mostrar = (i: number) => {
+      indice = (i + datos.length) % datos.length;
+      const d = datos[indice];
+      img.srcset = d.srcset;
+      img.sizes = '100vw';
+      img.src = d.src;
+      img.width = d.w;
+      img.height = d.h;
+      img.alt = d.alt;
+      if (d.altIdioma) img.lang = d.altIdioma;
+      else img.removeAttribute('lang');
+      campo('numero').textContent = `${palabraVuelo} ${d.numero} · ${indice + 1} ${palabraDe} ${datos.length}`;
+      campo('lugar').textContent = d.lugar;
+      campo('zona').textContent = d.zona;
+      campo('fecha').textContent = d.fecha;
+      campo('altura').textContent = d.altura;
+      campo('lat').textContent = d.lat;
+      campo('lon').textContent = d.lon;
+      pedir.dataset.foto = `${palabraVuelo} ${d.numero} · ${d.lugar}`;
+      // Precarga la siguiente para que pasar de foto sea inmediato.
+      const sig = datos[(indice + 1) % datos.length];
+      const pre = new Image();
+      pre.sizes = '100vw';
+      pre.srcset = sig.srcset;
+    };
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-visor]').forEach((enlace) => {
+      enlace.addEventListener('click', (e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        mostrar(Number(enlace.dataset.visor));
+        visor.showModal();
+      });
+    });
+
+    visor.querySelectorAll('[data-anterior]').forEach((b) => b.addEventListener('click', () => mostrar(indice - 1)));
+    visor.querySelectorAll('[data-siguiente]').forEach((b) => b.addEventListener('click', () => mostrar(indice + 1)));
+    visor.querySelector('[data-cerrar]')?.addEventListener('click', () => visor.close());
+
+    // Pulsar el fondo (fuera de la foto) también cierra.
+    visor.querySelector('[data-escenario]')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) visor.close();
+    });
+
+    visor.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') mostrar(indice - 1);
+      if (e.key === 'ArrowRight') mostrar(indice + 1);
+    });
+
+    // Gesto de deslizar en móvil.
+    let x0: number | null = null;
+    visor.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+    visor.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) mostrar(indice + (dx < 0 ? 1 : -1));
+      x0 = null;
+    });
+  }
+</script>

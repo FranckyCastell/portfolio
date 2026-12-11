@@ -1,0 +1,158 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { Vuelo } from '../lib/vuelos';
+import { fechaCorta, fechaISO } from '../lib/formato';
+import { textos } from '../i18n/textos';
+import type { Idioma } from '../i18n/idiomas';
+import Visor from './Visor.astro';
+
+interface Props {
+  vuelos: Vuelo[];
+  idioma: Idioma;
+}
+const { vuelos, idioma } = Astro.props;
+const t = textos[idioma];
+
+// En el cuaderno, lo más reciente primero.
+const lista = [...vuelos].reverse();
+const paises = new Set(vuelos.map((v) => v.pais)).size;
+const anios = [...new Set(vuelos.map((v) => v.fecha.getUTCFullYear()))].sort();
+const periodo = anios.length > 1 ? `${anios[0]}–${anios.at(-1)}` : String(anios[0] ?? '');
+const hayEjemplos = vuelos.some((v) => v.ejemplo);
+
+// Filas "justificadas": cada foto crece en proporción a su formato, así todas las
+// fotos de una fila tienen la misma altura sin recortarse. Las filas de una sola
+// foto se recortan en panorámica para que no ocupen más de una pantalla.
+const PANORAMICA = 2.4;
+const patron = [2, 3, 1];
+const filas: { vuelo: Vuelo; indice: number; natural: number; fila: number; fraccion: number }[][] = [];
+for (let i = 0, p = 0; i < lista.length; p++) {
+  const trozo = lista.slice(i, i + patron[p % patron.length]);
+  const naturales = trozo.map((v) => v.foto.width / v.foto.height);
+  const enFila = trozo.length === 1 ? [PANORAMICA] : naturales;
+  const suma = enFila.reduce((a, b) => a + b, 0);
+  filas.push(
+    trozo.map((vuelo, k) => ({
+      vuelo,
+      indice: i + k,
+      natural: naturales[k],
+      fila: enFila[k],
+      fraccion: enFila[k] / suma,
+    })),
+  );
+  i += trozo.length;
+}
+
+// Versiones grandes para el visor.
+const grandes = await Promise.all(
+  lista.map((v) => getImage({ src: v.foto, widths: [1200, 1800, 2400], format: 'webp', quality: 82 })),
+);
+const datos = lista.map((v, i) => ({
+  src: grandes[i].src,
+  srcset: grandes[i].srcSet.attribute,
+  w: v.foto.width,
+  h: v.foto.height,
+  numero: v.numero,
+  lugar: v.lugar,
+  zona: [v.region, v.paisNombre].filter(Boolean).join(', '),
+  fecha: fechaCorta(v.fecha),
+  altura: `${v.altura} m`,
+  lat: v.latTexto,
+  lon: v.lonTexto,
+  alt: v.alt,
+  altIdioma: v.altIdioma ?? '',
+}));
+---
+
+<section id="cuaderno" aria-labelledby="titulo-cuaderno" class="mx-auto max-w-[1600px] px-5 py-24 lg:px-10 lg:py-36">
+  <header class="grid gap-6 border-t border-tinta pt-6 lg:grid-cols-12 lg:gap-10">
+    <h2 id="titulo-cuaderno" class="titular text-[clamp(2rem,4vw,3.75rem)] lg:col-span-6">{t.cuaderno.titulo}</h2>
+    <div class="lg:col-span-5 lg:col-start-8">
+      <p class="telemetria text-magenta">
+        {`${t.cuaderno.vuelos(vuelos.length)} · ${t.cuaderno.paises(paises)} · ${periodo}`}
+      </p>
+      <p class="mt-3 max-w-[46ch] text-pretty text-pizarra">{t.cuaderno.intro}</p>
+      {hayEjemplos && <p class="telemetria mt-4 border-l-2 border-magenta pl-3 text-pizarra">{t.cuaderno.ejemplo}</p>}
+    </div>
+  </header>
+
+  <div class="mt-12 flex flex-col gap-12 lg:mt-16 lg:gap-16">
+    {
+      filas.map((fila) => (
+        <div class="flex flex-col gap-12 sm:flex-row sm:items-start sm:gap-5 lg:gap-6">
+          {fila.map(({ vuelo: v, indice, natural, fila: aspecto, fraccion }) => (
+            <figure
+              id={v.ancla}
+              class="group min-w-0 scroll-mt-8 sm:basis-0"
+              style={`--nat:${natural};--fila:${aspecto};flex-grow:${aspecto}`}
+              data-hud-alt={v.altura}
+              data-hud-num={`${t.vuelo} ${v.numero}`}
+              data-hud-lat={v.latTexto}
+              data-hud-lon={v.lonTexto}
+            >
+              <a
+                href={grandes[indice].src}
+                data-visor={indice}
+                class="visor-enlace relative block aspect-(--nat) overflow-hidden bg-noche sm:aspect-(--fila)"
+              >
+                <Image
+                  src={v.foto}
+                  alt={v.alt}
+                  lang={v.altIdioma}
+                  widths={[480, 720, 960, 1280, 1600, 2000]}
+                  sizes={`(min-width: 640px) ${Math.max(30, Math.round(fraccion * 100))}vw, 100vw`}
+                  class="size-full object-cover transition-transform duration-1000 ease-(--ease-vuelo) group-hover:scale-[1.025]"
+                  style={`object-position:${v.foco}`}
+                />
+                <span class="sr-only">{` (${t.cuaderno.ampliar})`}</span>
+                <span class="esquinas" aria-hidden="true" />
+              </a>
+              <figcaption class="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <p class="min-w-0">
+                  <span class="toponimo text-xl">{v.lugar}</span>
+                  <span class="text-sm text-pizarra">{`, ${v.paisNombre}`}</span>
+                </p>
+                <p class="telemetria text-pizarra">
+                  <span class="text-tinta">{`${t.vueloCorto}${v.numero}`}</span>
+                  {` · ${v.altura} `}
+                  <span class="normal-case">m</span>
+                  {` · ${v.latTexto} ${v.lonTexto} · `}
+                  <time datetime={fechaISO(v.fecha)}>{fechaCorta(v.fecha)}</time>
+                </p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<Visor datos={datos} idioma={idioma} />
+
+<style>
+  /* Marcas de encuadre en las esquinas al pasar por encima o enfocar. */
+  .esquinas {
+    position: absolute;
+    inset: 0.9rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    --c: var(--color-bruma);
+    --l: 1.25rem;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / var(--l) 1.5px,
+      linear-gradient(var(--c), var(--c)) top left / 1.5px var(--l),
+      linear-gradient(var(--c), var(--c)) top right / var(--l) 1.5px,
+      linear-gradient(var(--c), var(--c)) top right / 1.5px var(--l),
+      linear-gradient(var(--c), var(--c)) bottom left / var(--l) 1.5px,
+      linear-gradient(var(--c), var(--c)) bottom left / 1.5px var(--l),
+      linear-gradient(var(--c), var(--c)) bottom right / var(--l) 1.5px,
+      linear-gradient(var(--c), var(--c)) bottom right / 1.5px var(--l);
+    background-repeat: no-repeat;
+  }
+  .visor-enlace:hover .esquinas,
+  .visor-enlace:focus-visible .esquinas {
+    opacity: 1;
+  }
+</style>

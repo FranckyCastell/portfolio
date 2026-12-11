@@ -1,0 +1,35 @@
+---
+import Vertice from './Vertice.astro';
+import { marca } from '../config';
+import { textos } from '../i18n/textos';
+import type { Idioma } from '../i18n/idiomas';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = textos[idioma].pie;
+const anio = new Date().getFullYear();
+---
+
+<footer class="oscuro bg-noche text-bruma">
+  <div
+    class="mx-auto flex max-w-[1600px] flex-col gap-6 border-t border-bruma/15 px-5 py-10 sm:flex-row sm:items-end sm:justify-between lg:px-10"
+  >
+    <div class="flex items-start gap-3">
+      <Vertice class="mt-0.5 size-5 shrink-0 text-magenta-claro" />
+      <div>
+        <p class="titular text-sm uppercase">{marca.nombre}</p>
+        <p class="telemetria mt-2 text-bruma/55">
+          {`© ${anio} `}
+          <a href="https://francastell.com" class="underline decoration-bruma/30 underline-offset-4 hover:text-bruma">{marca.autor}</a>
+          {` · ${t.hecho}`}
+        </p>
+      </div>
+    </div>
+    <a href="#inicio" class="telemetria inline-flex items-center gap-2 self-start text-bruma/75 hover:text-bruma sm:self-auto">
+      {t.volver}
+      <svg viewBox="0 0 20 20" class="size-3.5" aria-hidden="true"><path d="M10 16V4m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg>
+    </a>
+  </div>
+</footer>
