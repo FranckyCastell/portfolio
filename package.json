@@ -13,9 +13,11 @@
   "scripts": {
     "dev": "npm run dev -w @francastell/portfolio",
     "dev:aiops": "npm run dev -w @francastell/aiops",
-    "build": "npm run build -w @francastell/portfolio && npm run build -w @francastell/aiops",
+    "dev:drone": "npm run dev -w @francastell/drone",
+    "build": "npm run build -w @francastell/portfolio && npm run build -w @francastell/aiops && npm run build -w @francastell/drone",
     "build:portfolio": "npm run build -w @francastell/portfolio",
     "build:aiops": "npm run build -w @francastell/aiops",
+    "build:drone": "npm run build -w @francastell/drone",
     "check": "npm run check --workspaces --if-present"
   }
 }

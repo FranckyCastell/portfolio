@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Vertice from './Vertice.astro';
+import { marca } from '../config';
+import { textos } from '../i18n/textos';
+import { rutaInicio, type Idioma } from '../i18n/idiomas';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = textos[idioma].e404;
+const inicio = rutaInicio(idioma);
+---
+
+<Base idioma={idioma} titulo={t.meta} error>
+  <main id="contenido" class="mx-auto flex min-h-svh max-w-[1600px] flex-col px-5 py-8 lg:px-10">
+    <a href={inicio} class="flex items-center gap-2.5 self-start">
+      <Vertice class="size-6 text-magenta" />
+      <span class="titular text-[1.05rem] uppercase">{marca.nombre}</span>
+    </a>
+    <div class="max-w-3xl py-20">
+      <p class="telemetria text-magenta">{t.aviso}</p>
+      <h1 class="titular mt-4 text-[clamp(2.4rem,6vw,5rem)] text-balance">{t.titulo}</h1>
+      <p class="mt-6 max-w-[44ch] text-pizarra lg:text-lg">{t.texto}</p>
+      <a
+        href={inicio}
+        class="mt-8 inline-block rounded-full bg-tinta px-5 py-3 font-mono text-xs tracking-wide text-bruma uppercase transition-colors [font-stretch:87.5%] hover:bg-magenta"
+      >
+        {t.volver}
+      </a>
+    </div>
+  </main>
+</Base>

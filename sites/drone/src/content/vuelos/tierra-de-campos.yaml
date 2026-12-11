@@ -1,0 +1,14 @@
+# EJEMPLO — sustituye datos y foto por los de un vuelo tuyo, y borra la línea "ejemplo".
+lugar: Tierra de Campos
+region: Palencia
+pais: ES
+fecha: 2026-05-03
+lat: 42.05
+lon: -4.75
+altura: 120
+foto: ./tierra-de-campos.jpg
+descripcion:
+  es: "Mosaico de parcelas verdes, amarillas y ocres cruzado por una carretera, con un círculo de riego por pívot."
+  ca: "Mosaic de parcel·les verdes, grogues i ocres travessat per una carretera, amb un cercle de reg per pivot."
+  en: "A patchwork of green, yellow and ochre fields crossed by a road, with a centre-pivot irrigation circle."
+ejemplo: true

@@ -1,0 +1,14 @@
+# EJEMPLO — sustituye datos y foto por los de un vuelo tuyo, y borra la línea "ejemplo".
+lugar: Sarakiniko
+region: Milos
+pais: GR
+fecha: 2025-08-19
+lat: 36.75
+lon: 24.43
+altura: 60
+foto: ./milos-costa.jpg
+descripcion:
+  es: "Roca volcánica blanca que entra en un agua turquesa; una barca parece flotar sobre su propia sombra en el fondo."
+  ca: "Roca volcànica blanca que entra en una aigua turquesa; una barca sembla surar damunt la seva pròpia ombra al fons."
+  en: "White volcanic rock meeting turquoise water; a boat seems to float above its own shadow on the seabed."
+ejemplo: true

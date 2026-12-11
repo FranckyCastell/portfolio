@@ -1,0 +1,15 @@
+# EJEMPLO — sustituye datos y foto por los de un vuelo tuyo, y borra la línea "ejemplo".
+lugar: Valensole
+region: Provence
+pais: FR
+fecha: 2025-07-08
+lat: 43.84
+lon: 5.98
+altura: 70
+foto: ./valensole-lavanda.jpg
+descripcion:
+  es: "Hileras de lavanda en flor junto a un campo de trigo, con dos caminos que se cruzan, una casa de tejado rojo y un grupo de árboles."
+  ca: "Fileres d'espígol florit al costat d'un camp de blat, amb dos camins que es creuen, una casa de teulada vermella i un grup d'arbres."
+  en: "Rows of lavender in bloom beside a wheat field, with two crossing tracks, a red-roofed house and a cluster of trees."
+foco: 60% 40%
+ejemplo: true

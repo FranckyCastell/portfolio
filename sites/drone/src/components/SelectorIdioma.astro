@@ -1,0 +1,34 @@
+---
+import { idiomas, datosIdioma, rutaInicio, type Idioma } from '../i18n/idiomas';
+import { textos } from '../i18n/textos';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+---
+
+<nav aria-label={textos[idioma].idiomaEtiqueta}>
+  <ul class="flex items-center gap-3 font-mono text-xs tracking-wide [font-stretch:87.5%]">
+    {
+      idiomas.map((i) => (
+        <li>
+          <a
+            href={rutaInicio(i)}
+            hreflang={i}
+            lang={datosIdioma[i].html}
+            aria-current={i === idioma ? 'true' : undefined}
+            class:list={[
+              'py-1 underline-offset-[6px] transition-colors',
+              i === idioma ? 'text-magenta underline decoration-magenta' : 'text-pizarra hover:text-tinta hover:underline',
+            ]}
+          >
+            <abbr title={datosIdioma[i].nombre} class="no-underline">
+              {datosIdioma[i].corto}
+            </abbr>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

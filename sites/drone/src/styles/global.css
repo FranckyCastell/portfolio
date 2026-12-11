@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/*
+  Cota 120 — tokens
+  La paleta sale de las cartas aeronáuticas VFR: papel frío, tinta azul marino
+  y el magenta con el que se dibujan los espacios aéreos.
+*/
+@theme {
+  --color-bruma: #e8ecea;
+  --color-papel: #f5f7f6;
+  --color-tinta: #13203a;
+  --color-pizarra: #56627a;
+  --color-curva: #b7c2c0;
+  --color-magenta: #b0136e;
+  --color-magenta-claro: #f06bb5;
+  --color-noche: #0b1322;
+
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-toponimo: "Newsreader Variable", ui-serif, Georgia, serif;
+  --font-mono: "Martian Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  --ease-vuelo: cubic-bezier(0.16, 0.84, 0.24, 1);
+
+  --animate-despegue: despegue 2.4s var(--ease-vuelo) both;
+
+  @keyframes despegue {
+    from {
+      transform: scale(1.7);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}
+
+/* Títulos: Archivo a máxima anchura, como los rótulos de una carta. */
+@utility titular {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 0.94;
+}
+
+/* Nombres de lugar en cursiva serif: convención cartográfica para la toponimia. */
+@utility toponimo {
+  font-family: var(--font-toponimo);
+  font-style: italic;
+  font-weight: 420;
+  letter-spacing: -0.005em;
+}
+
+/* Telemetría: monoespaciada, estrecha, en mayúsculas. */
+@utility telemetria {
+  font-family: var(--font-mono);
+  font-stretch: 87.5%;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 1.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-bruma text-tinta font-sans antialiased;
+    font-stretch: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-magenta text-white;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-magenta);
+    outline-offset: 3px;
+  }
+
+  .oscuro :focus-visible {
+    outline-color: var(--color-magenta-claro);
+  }
+
+  /* Con el visor abierto, la página de detrás no se desplaza. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

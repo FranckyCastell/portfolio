@@ -1,0 +1,195 @@
+---
+import { contacto } from '../config';
+import { textos, type Motivo } from '../i18n/textos';
+import type { Idioma } from '../i18n/idiomas';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = textos[idioma].contacto;
+
+const conServicio = contacto.formEndpoint.trim() !== '';
+const accion = conServicio ? contacto.formEndpoint : `mailto:${contacto.email}`;
+const textoBoton = conServicio ? t.enviar : t.abrirCorreo;
+const conInstagram = contacto.instagram.url.trim() !== '' && contacto.instagram.usuario.trim() !== '';
+const motivos = Object.entries(t.motivos) as [Motivo, string][];
+
+const etiqueta = 'telemetria text-bruma/60';
+const campo =
+  'mt-2 block w-full rounded-none border-0 border-b border-bruma/25 bg-transparent px-0 py-2.5 text-lg text-bruma placeholder:text-bruma/35 transition-colors hover:border-bruma/50 focus:border-magenta-claro';
+const enlace = 'mt-1 inline-block text-xl underline decoration-bruma/30 underline-offset-[6px] hover:decoration-magenta-claro';
+---
+
+<section
+  id="contacto"
+  aria-labelledby="titulo-contacto"
+  class="oscuro bg-noche text-bruma"
+  data-hud-alt="0"
+  data-hud-num={t.suelo}
+  data-hud-oscuro
+>
+  <div class="mx-auto grid max-w-[1600px] gap-14 px-5 py-24 lg:grid-cols-12 lg:gap-10 lg:px-10 lg:py-36">
+    <div class="lg:col-span-5">
+      <p class="telemetria text-magenta-claro">{`${t.suelo} · 0 `}<span class="normal-case">m</span></p>
+      <h2 id="titulo-contacto" class="titular mt-4 text-[clamp(2.6rem,6vw,5.5rem)]">{t.titulo}</h2>
+      <p class="mt-6 max-w-[40ch] text-pretty text-bruma/70 lg:text-lg/relaxed">{t.intro}</p>
+      <ul class="mt-10 space-y-4">
+        <li>
+          <span class="telemetria block text-bruma/50">{t.correo}</span>
+          <a href={`mailto:${contacto.email}`} class={enlace}>{contacto.email}</a>
+        </li>
+        {
+          conInstagram && (
+            <li>
+              <span class="telemetria block text-bruma/50">Instagram</span>
+              <a href={contacto.instagram.url} rel="me noopener" target="_blank" class={enlace}>
+                {contacto.instagram.usuario}
+                <span class="sr-only">{` ${t.nuevaPestana}`}</span>
+              </a>
+            </li>
+          )
+        }
+      </ul>
+    </div>
+
+    <form
+      id="formulario"
+      class="lg:col-span-6 lg:col-start-7"
+      action={accion}
+      method="post"
+      enctype={conServicio ? undefined : 'text/plain'}
+      data-servicio={conServicio ? '' : undefined}
+      data-email={contacto.email}
+      data-enviando={t.estados.enviando}
+      data-enviado={t.estados.enviado}
+      data-correo-abierto={t.estados.correoAbierto}
+      data-error={t.estados.error}
+    >
+      <div class="grid gap-x-8 gap-y-8 sm:grid-cols-2">
+        <label class="block">
+          <span class={etiqueta}>{t.nombre}</span>
+          <input class={campo} type="text" name="nombre" autocomplete="name" required />
+        </label>
+        <label class="block">
+          <span class={etiqueta}>{t.email}</span>
+          <input class={campo} type="email" name="email" autocomplete="email" inputmode="email" required />
+        </label>
+        <label class="block">
+          <span class={etiqueta}>{t.motivo}</span>
+          <select class:list={[campo, 'selector cursor-pointer appearance-none pr-8']} name="motivo" required>
+            {motivos.map(([valor, texto]) => <option value={valor}>{texto}</option>)}
+          </select>
+        </label>
+        <label class="block">
+          <span class={etiqueta}>
+            {`${t.foto} `}
+            <span class="normal-case">{t.opcional}</span>
+          </span>
+          <input class={campo} type="text" name="foto" placeholder={t.fotoEjemplo} />
+        </label>
+        <label class="block sm:col-span-2">
+          <span class={etiqueta}>{t.mensaje}</span>
+          <textarea class:list={[campo, 'min-h-36 resize-y']} name="mensaje" rows="5" required placeholder={t.mensajeEjemplo}
+          ></textarea>
+        </label>
+        <!-- Trampa para bots: los humanos no ven este campo. -->
+        <div class="hidden" aria-hidden="true">
+          <label>{t.trampa} <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+        </div>
+      </div>
+
+      <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <button
+          type="submit"
+          class="rounded-full bg-magenta-claro px-6 py-3.5 font-mono text-xs tracking-wide text-noche uppercase transition-colors [font-stretch:87.5%] hover:bg-bruma disabled:opacity-60"
+        >
+          {textoBoton}
+        </button>
+        <p data-estado role="status" aria-live="polite" class="text-sm text-bruma/75"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .selector {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23e8ecea' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.25rem center;
+    background-size: 1rem;
+  }
+  .selector option {
+    background-color: var(--color-noche);
+    color: var(--color-bruma);
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#formulario');
+  const seccion = document.querySelector<HTMLElement>('#contacto');
+
+  if (form && seccion) {
+    const estado = form.querySelector<HTMLElement>('[data-estado]')!;
+    const boton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const motivo = form.elements.namedItem('motivo') as HTMLSelectElement;
+    const foto = form.elements.namedItem('foto') as HTMLInputElement;
+    const { email = '', enviando = '', enviado = '', correoAbierto = '', error = '' } = form.dataset;
+    const conServicio = form.dataset.servicio !== undefined;
+
+    // Rellenar el formulario desde un enlace (encargos, "Pedir esta foto"…)
+    const rellenar = (m?: string, f?: string) => {
+      if (m && [...motivo.options].some((o) => o.value === m)) motivo.value = m;
+      if (f) foto.value = f;
+    };
+    const params = new URLSearchParams(location.search);
+    rellenar(params.get('motivo') ?? undefined, params.get('foto') ?? undefined);
+
+    document.addEventListener('click', (e) => {
+      const enlace = (e.target as Element).closest<HTMLElement>('[data-motivo]');
+      if (!enlace) return;
+      e.preventDefault();
+      rellenar(enlace.dataset.motivo, enlace.dataset.foto);
+      document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+      const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      seccion.scrollIntoView({ behavior: suave ? 'smooth' : 'auto' });
+      const vacio = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[required], textarea[required]')].find(
+        (c) => !c.value,
+      );
+      (vacio ?? form.querySelector('textarea'))?.focus({ preventScroll: true });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const datos = new FormData(form);
+      // Si un bot ha rellenado la trampa, fingimos éxito y no enviamos nada.
+      if (datos.get('_gotcha')) {
+        form.reset();
+        estado.textContent = enviado;
+        return;
+      }
+
+      if (!conServicio) {
+        const motivoTexto = motivo.selectedOptions[0]?.text ?? '';
+        const asunto = [motivoTexto, datos.get('foto')].filter(Boolean).join(' · ');
+        const cuerpo = `${datos.get('mensaje')}\n\n— ${datos.get('nombre')} (${datos.get('email')})`;
+        location.href = `mailto:${email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+        estado.textContent = correoAbierto;
+        return;
+      }
+
+      boton.disabled = true;
+      estado.textContent = enviando;
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: datos, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        estado.textContent = enviado;
+      } catch {
+        estado.textContent = error.replace('{email}', email);
+      } finally {
+        boton.disabled = false;
+      }
+    });
+  }
+</script>

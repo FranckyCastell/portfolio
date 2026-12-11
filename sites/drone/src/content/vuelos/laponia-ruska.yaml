@@ -1,0 +1,14 @@
+# EJEMPLO — sustituye datos y foto por los de un vuelo tuyo, y borra la línea "ejemplo".
+lugar: Pallas
+region: Lappi
+pais: FI
+fecha: 2025-09-27
+lat: 68.05
+lon: 24.06
+altura: 110
+foto: ./laponia-ruska.jpg
+descripcion:
+  es: "Bosque en otoño visto desde arriba, con copas amarillas, naranjas y verde oscuro alrededor de un lago y una pista de tierra."
+  ca: "Bosc a la tardor vist des de dalt, amb capçades grogues, taronges i verd fosc al voltant d'un llac i una pista de terra."
+  en: "An autumn forest seen from above, with yellow, orange and dark green treetops around a lake and a dirt track."
+ejemplo: true
