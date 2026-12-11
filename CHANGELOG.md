@@ -5,6 +5,24 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are dates because the site deploys continuously.
 
+## 2026-12-11
+
+### Added
+
+- `sites/drone` (`@francastell/drone`): Cota 120, an aerial photography site
+  for drone commissions, in Spanish (`/`), Catalan (`/ca/`) and English (`/en/`).
+  Astro 7.5 with its own design tokens (it does not use `@francastell/ui`). The
+  site's own history is in `sites/drone/CHANGELOG.md`.
+- Third Worker, `drone` (static assets only), with the Custom Domain
+  `drone.francastell.com` declared in `sites/drone/wrangler.toml`.
+- Root scripts `dev:drone` and `build:drone`; `build` now builds all three sites.
+
+### Notes
+
+- The drone site ships with `noindex` (`indexar = false` in
+  `sites/drone/src/config.ts`) until the sample illustrations are replaced by
+  real photos.
+
 ## 2026-12-10
 
 ### Changed
