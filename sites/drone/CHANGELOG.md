@@ -8,6 +8,7 @@
 - **Decorado**: acantilado de marès con cueva y pinos, y tres capas de olas en bucle.
 - **Capturas**: en pantallas de 1200 × 800 o más pasan las 5 primeras fotos del cuaderno.
 - **Comportamiento**: cualquier gesto acelera la intro ×3,5, los bucles se paran fuera de pantalla y al hacer scroll el dron sale por arriba.
+- **Accesibilidad**: en el `<h1>` las dos líneas van en orden de lectura («Crecí a ras de agua. Ahora vuelo a 120 metros.»), aunque en pantalla la segunda quede arriba.
 - **Maquetación**: la escena se alinea con el marco de 1600 px. El texto bajo el agua va en el flujo normal, así que en móviles bajos la portada crece en vez de cortarse.
 - **Sin animación**: con movimiento reducido o sin JS se ve el estado final.
 - **Foto destacada**: ya no sale en la portada. `getPortada()` solo da la imagen de Open Graph, y `Portada` recibe `vuelos` en vez de un vuelo.
