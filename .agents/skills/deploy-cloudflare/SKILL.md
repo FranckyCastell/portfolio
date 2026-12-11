@@ -31,6 +31,12 @@ sin errores antes de commitear.
 Todos están conectados a este repo en **Cloudflare Workers Builds**. Cada push a
 `main` construye y despliega. No hace falta `wrangler deploy` manual.
 
+Ramas que no son `main`: `portfolio` tiene un segundo trigger, "Deploy non-production
+branches", con root directory `/sites/portfolio/`, watch paths `sites/portfolio/**`
+y `packages/**`, y deploy **`npx wrangler versions upload`**. Sube una versión de
+prueba con su URL de preview y **no toca producción**. Nunca pongas
+`wrangler deploy` en un trigger de ramas: publicaría cualquier rama en producción.
+
 Watch paths por worker: `sites/<sitio>/**` y `packages/**`. Un cambio en
 `packages/ui/theme.css` debe reconstruir portfolio y aiops. `drone` solo vigila
 `sites/drone/**`, porque no usa `packages/ui`.
@@ -85,12 +91,12 @@ html_handling = "auto-trailing-slash"
 not_found_handling = "404-page"
 
 [[routes]]
-pattern = "drone.francastell.com"
+pattern = "mydrone.francastell.com"
 custom_domain = true
 ```
 
 - **Custom Domain**: en el primer `wrangler deploy`, Cloudflare crea el registro
-  DNS y el certificado de `drone.francastell.com`. No crees el registro a mano:
+  DNS y el certificado de `mydrone.francastell.com`. No crees el registro a mano:
   un Custom Domain no se puede crear sobre un hostname que ya tiene un CNAME.
 - **404 por idioma**: `not_found_handling = "404-page"` sirve el `404.html` más
   cercano: `/ca/x` devuelve `ca/404.html` y `/en/x` devuelve `en/404.html`. Por eso
@@ -110,7 +116,7 @@ custom_domain = true
 | `francastell.com` | `portfolio` | Portfolio (7 páginas) vía **Custom Domain** (dashboard) |
 | `www.francastell.com` | `portfolio` | CNAME al apex, 301 |
 | `aiops.francastell.com` | `aiops-landing` | Landing de AIOps vía route declarada en el repo |
-| `drone.francastell.com` | `drone` | Cota 120 (es/ca/en) vía **Custom Domain** declarado en el repo |
+| `mydrone.francastell.com` | `drone` | Cota 120 (es/ca/en) vía **Custom Domain** declarado en el repo |
 
 DNS: `AAAA aiops` → `100::`, proxied. `drone` lo crea el Custom Domain al
 desplegar. El resto de registros (MX/TXT de Email Routing, DKIM, SPF) no se tocan.
@@ -128,8 +134,8 @@ curl -sI https://francastell.com/aiops | head -3      # 301 -> aiops
 curl -s -o /dev/null -w '%{http_code}\n' https://francastell.com
 curl -s -o /dev/null -w '%{http_code}\n' https://aiops.francastell.com
 curl -s https://aiops.francastell.com | grep -o '<title>[^<]*'
-for p in / /ca/ /en/; do curl -s -o /dev/null -w "$p %{http_code}\n" https://drone.francastell.com$p; done
-curl -s -o /dev/null -w '%{http_code}\n' https://drone.francastell.com/ca/no-existe   # 404 en catalán
+for p in / /ca/ /en/; do curl -s -o /dev/null -w "$p %{http_code}\n" https://mydrone.francastell.com$p; done
+curl -s -o /dev/null -w '%{http_code}\n' https://mydrone.francastell.com/ca/no-existe   # 404 en catalán
 ```
 
 ## Gotchas

@@ -7,6 +7,21 @@ Versions are dates because the site deploys continuously.
 
 ## 2026-12-11
 
+### Changed
+
+- The drone site moves to `mydrone.francastell.com` (Custom Domain in
+  `sites/drone/wrangler.toml`); `drone.francastell.com` is retired.
+- `sites/drone` redesign: the page is now a drone flight animated with anime.js
+  5.0.1 (take-off, captures, a scroll-driven route, Menorca, landing). New
+  palette and type (Big Shoulders, B612). Details in `sites/drone/CHANGELOG.md`.
+- Workers Builds trigger "Deploy non-production branches" of `portfolio`: root
+  directory `/` → `/sites/portfolio/`, path filter `*` → `sites/portfolio/**`
+  and `packages/**`, and deploy command `npx wrangler deploy` →
+  `npx wrangler versions upload`. Before, it failed on every branch; once fixed,
+  `wrangler deploy` would have sent any branch to production. Verified with a
+  build of `feat/drone-cota-120`: version uploaded, production still on
+  `8a64414a` at 100 %.
+
 ### Added
 
 - `sites/drone` (`@francastell/drone`): Cota 120, an aerial photography site

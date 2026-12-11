@@ -2,45 +2,54 @@
 
 /*
   Cota 120 — tokens
-  La paleta sale de las cartas aeronáuticas VFR: papel frío, tinta azul marino
-  y el magenta con el que se dibujan los espacios aéreos.
+  La web es un vuelo: las secciones "en el aire" (despegue, cuaderno, ruta) van en
+  abismo, como la pantalla del dron; las secciones "en tierra" (encargos, quién,
+  contacto) van en cal. El turquesa es el de las calas de Menorca; el naranja, el de
+  una baliza de seguridad; el marès, la piedra arenisca de la isla.
 */
 @theme {
-  --color-bruma: #e8ecea;
-  --color-papel: #f5f7f6;
-  --color-tinta: #13203a;
-  --color-pizarra: #56627a;
-  --color-curva: #b7c2c0;
-  --color-magenta: #b0136e;
-  --color-magenta-claro: #f06bb5;
-  --color-noche: #0b1322;
+  --color-abismo: #061219;
+  --color-abismo-2: #0c1f29;
+  --color-linea: #1d3743;
+  --color-cal: #f2f3ef;
+  --color-cal-2: #e6e9e3;
+  --color-tinta: #0b2430;
+  --color-piedra: #56676d;
+  --color-niebla: #93a9b0;
+  --color-cala: #2fd1c1;
+  --color-cala-hondo: #0a7d75;
+  --color-baliza: #ff6b2c;
+  --color-mares: #d8b27a;
 
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  /* B612: la tipografía que Airbus diseñó para las pantallas de cabina. */
+  --font-sans: "B612", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "B612 Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-display: "Big Shoulders Variable", "Arial Narrow", sans-serif;
   --font-toponimo: "Newsreader Variable", ui-serif, Georgia, serif;
-  --font-mono: "Martian Mono Variable", ui-monospace, "SFMono-Regular", monospace;
 
   --ease-vuelo: cubic-bezier(0.16, 0.84, 0.24, 1);
-
-  --animate-despegue: despegue 2.4s var(--ease-vuelo) both;
-
-  @keyframes despegue {
-    from {
-      transform: scale(1.7);
-    }
-    to {
-      transform: scale(1);
-    }
-  }
 }
 
-/* Títulos: Archivo a máxima anchura, como los rótulos de una carta. */
+/* Titulares: condensados y en mayúsculas, como los rótulos de una pista. */
 @utility titular {
   font-family: var(--font-display);
-  font-stretch: 125%;
-  font-weight: 760;
-  letter-spacing: -0.03em;
-  line-height: 0.94;
+  font-weight: 800;
+  font-variation-settings: "opsz" 72;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  line-height: 0.86;
+}
+
+/*
+  splitText envuelve cada línea de un titular en una caja que recorta (para que la
+  línea "suba" desde debajo). Con line-height 0.86, esa caja cortaría las tildes de
+  las mayúsculas (É, Í): se le da aire arriba sin mover el texto.
+*/
+[data-titulo] > span:has(> [data-line]) {
+  padding-top: 0.24em;
+  margin-top: -0.24em;
+  padding-bottom: 0.05em;
+  margin-bottom: -0.05em;
 }
 
 /* Nombres de lugar en cursiva serif: convención cartográfica para la toponimia. */
@@ -48,54 +57,84 @@
   font-family: var(--font-toponimo);
   font-style: italic;
   font-weight: 420;
+  text-transform: none;
   letter-spacing: -0.005em;
 }
 
-/* Telemetría: monoespaciada, estrecha, en mayúsculas. */
+/* Telemetría: B612 Mono, mayúsculas, cifras tabulares. */
 @utility telemetria {
   font-family: var(--font-mono);
-  font-stretch: 87.5%;
   font-size: 0.6875rem;
-  line-height: 1.4;
-  letter-spacing: 0.04em;
+  line-height: 1.45;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
+/* Botón principal: baliza con texto oscuro (contraste AA en cualquier fondo). */
+@utility boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  padding: 0.85rem 1.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s;
+}
+
 @layer base {
   html {
-    scroll-padding-top: 1.5rem;
+    scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
-
   body {
-    @apply bg-bruma text-tinta font-sans antialiased;
-    font-stretch: 100%;
+    @apply bg-cal font-sans text-tinta antialiased;
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    @apply bg-magenta text-white;
+    @apply bg-baliza text-abismo;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-magenta);
+    outline: 2px solid var(--color-baliza);
     outline-offset: 3px;
-  }
-
-  .oscuro :focus-visible {
-    outline-color: var(--color-magenta-claro);
   }
 
   /* Con el visor abierto, la página de detrás no se desplaza. */
   html:has(dialog[open]) {
     overflow: hidden;
+  }
+
+  /* Las hélices y el dron giran sobre su propio centro. */
+  .helice,
+  .gira {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+/*
+  Estado inicial del despegue. La clase .intro la pone un script en línea del <head>
+  solo si hay JavaScript y no se ha pedido reducir el movimiento. Si el script de la
+  animación fallara, "rescate" deja todo visible a los 10 s.
+*/
+.intro [data-intro] {
+  opacity: 0;
+  animation: rescate 0s 10s forwards;
+}
+
+@keyframes rescate {
+  to {
+    opacity: 1;
   }
 }
 

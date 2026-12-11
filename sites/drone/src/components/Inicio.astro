@@ -1,11 +1,13 @@
 ---
 // La página completa en un idioma. src/pages/{index,ca/index,en/index}.astro solo eligen el idioma.
+// Es un vuelo: despegue (Portada) → capturas (Cuaderno) → ruta (Ruta) → en tierra
+// (Encargos, Quién vuela) → aterrizaje (Contacto).
 import Base from '../layouts/Base.astro';
-import Altimetro from './Altimetro.astro';
 import Cabecera from './Cabecera.astro';
+import Telemetria from './Telemetria.astro';
 import Portada from './Portada.astro';
 import Cuaderno from './Cuaderno.astro';
-import Mapa from './Mapa.astro';
+import Ruta from './Ruta.astro';
 import Encargos from './Encargos.astro';
 import SobreMi from './SobreMi.astro';
 import Contacto from './Contacto.astro';
@@ -26,17 +28,15 @@ const portada = getPortada(vuelos);
 ---
 
 <Base idioma={idioma} imagen={portada.foto}>
-  <Altimetro idioma={idioma} />
-  <div class="lg:pr-22">
-    <Cabecera idioma={idioma} />
-    <main id="contenido">
-      <Portada vuelo={portada} idioma={idioma} />
-      <Cuaderno vuelos={vuelos} idioma={idioma} />
-      <Mapa vuelos={vuelos} idioma={idioma} />
-      <Encargos idioma={idioma} />
-      <SobreMi idioma={idioma} />
-      <Contacto idioma={idioma} />
-    </main>
-    <Pie idioma={idioma} />
-  </div>
+  <Cabecera idioma={idioma} />
+  <Telemetria idioma={idioma} />
+  <main id="contenido">
+    <Portada vuelo={portada} idioma={idioma} />
+    <Cuaderno vuelos={vuelos} idioma={idioma} />
+    <Ruta vuelos={vuelos} idioma={idioma} />
+    <Encargos idioma={idioma} />
+    <SobreMi idioma={idioma} />
+    <Contacto idioma={idioma} />
+  </main>
+  <Pie idioma={idioma} />
 </Base>

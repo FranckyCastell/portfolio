@@ -13,27 +13,26 @@ const t = textos[idioma].nav;
 
 const enlaces = [
   { href: '#cuaderno', texto: t.vuelos },
-  { href: '#mapa', texto: t.mapa },
+  { href: '#ruta', texto: t.ruta },
   { href: '#encargos', texto: t.encargos },
   { href: '#quien', texto: t.quien },
 ];
 ---
 
-<header>
-  <div
-    class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-10 gap-y-4 px-5 pt-5 pb-2 lg:px-10 lg:pt-7"
-  >
-    <a href="#inicio" class="flex items-center gap-2.5 text-tinta">
-      <Vertice class="size-6 text-magenta" />
-      <span class="titular text-[1.05rem] tracking-[-0.01em] uppercase">{marca.nombre}</span>
+<!-- Fija arriba. Cambia de color según la sección que tiene debajo (data-tema). -->
+<header data-cabecera class="cabecera fixed inset-x-0 top-0 z-40 text-cal transition-colors duration-500">
+  <div class="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
+    <a href="#inicio" class="flex shrink-0 items-center gap-2.5">
+      <Vertice class="size-6 text-baliza" />
+      <span class="titular text-[1.45rem] leading-none tracking-[0.04em]">{marca.nombre}</span>
     </a>
 
-    <nav aria-label={t.etiqueta} class="order-last -mx-5 w-[calc(100%+2.5rem)] overflow-x-auto px-5 md:order-none md:mx-0 md:w-auto md:px-0">
-      <ul class="flex gap-7 font-mono text-xs tracking-wide whitespace-nowrap uppercase [font-stretch:87.5%]">
+    <nav aria-label={t.etiqueta} class="hidden md:block">
+      <ul class="flex gap-7 font-mono text-[0.72rem] tracking-[0.08em] uppercase">
         {
           enlaces.map((e) => (
             <li>
-              <a class="text-pizarra underline-offset-[6px] transition-colors hover:text-tinta hover:underline" href={e.href}>
+              <a class="enlace opacity-75 transition-opacity hover:opacity-100" href={e.href}>
                 {e.texto}
               </a>
             </li>
@@ -42,14 +41,79 @@ const enlaces = [
       </ul>
     </nav>
 
-    <div class="flex items-center gap-5">
+    <div class="flex items-center gap-4 sm:gap-5">
       <SelectorIdioma idioma={idioma} />
-      <a
-        href="#contacto"
-        class="rounded-full border border-tinta px-4 py-2 font-mono text-xs tracking-wide whitespace-nowrap uppercase transition-colors [font-stretch:87.5%] hover:bg-tinta hover:text-bruma max-[380px]:hidden"
-      >
-        {t.contacto}
-      </a>
+      <a href="#contacto" class="boton bg-baliza px-4 py-2.5 text-abismo hover:bg-cal max-[400px]:hidden">{t.contacto}</a>
     </div>
   </div>
 </header>
+
+<style>
+  .cabecera::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    transition:
+      opacity 0.4s,
+      background-color 0.5s;
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border-bottom: 1px solid transparent;
+  }
+  /* Fuera de la portada, fondo translúcido para que el texto se lea sobre cualquier cosa. */
+  .cabecera.con-fondo::before {
+    opacity: 1;
+    background-color: rgb(6 18 25 / 0.9);
+    border-bottom-color: rgb(242 243 239 / 0.08);
+  }
+  .cabecera.claro {
+    color: var(--color-tinta);
+  }
+  .cabecera.claro::before {
+    background-color: rgb(242 243 239 / 0.94);
+    border-bottom-color: rgb(11 36 48 / 0.08);
+  }
+  /* El naranja no llega a AA como texto sobre fondo claro: allí, turquesa oscuro. */
+  .cabecera.claro :global([aria-current='true']) {
+    color: var(--color-cala-hondo);
+  }
+  .enlace {
+    text-underline-offset: 6px;
+  }
+  .enlace:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<script>
+  const cabecera = document.querySelector<HTMLElement>('[data-cabecera]');
+  const secciones = [...document.querySelectorAll<HTMLElement>('[data-tema]')];
+
+  if (cabecera && secciones.length) {
+    const alto = 64;
+    let pendiente = false;
+    const evaluar = () => {
+      pendiente = false;
+      // La sección que está justo debajo de la cabecera decide el color.
+      const bajo = secciones.find((s) => {
+        const r = s.getBoundingClientRect();
+        return r.top <= alto / 2 && r.bottom > alto / 2;
+      });
+      cabecera.classList.toggle('claro', bajo?.dataset.tema === 'claro');
+      cabecera.classList.toggle('con-fondo', scrollY > innerHeight * 0.6);
+    };
+    addEventListener(
+      'scroll',
+      () => {
+        if (pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(evaluar);
+      },
+      { passive: true },
+    );
+    addEventListener('resize', evaluar);
+    evaluar();
+  }
+</script>

@@ -10,9 +10,9 @@ html_handling = "auto-trailing-slash"
 not_found_handling = "404-page"
 
 # Custom Domain: al desplegar, Cloudflare crea el registro DNS y el certificado
-# de drone.francastell.com. Vive en el repo para que un redeploy no lo pierda.
+# de mydrone.francastell.com. Vive en el repo para que un redeploy no lo pierda.
 [[routes]]
-pattern = "drone.francastell.com"
+pattern = "mydrone.francastell.com"
 custom_domain = true
 
 [observability]

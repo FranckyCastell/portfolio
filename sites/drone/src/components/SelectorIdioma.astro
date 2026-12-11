@@ -9,7 +9,7 @@ const { idioma } = Astro.props;
 ---
 
 <nav aria-label={textos[idioma].idiomaEtiqueta}>
-  <ul class="flex items-center gap-3 font-mono text-xs tracking-wide [font-stretch:87.5%]">
+  <ul class="flex items-center gap-3 font-mono text-[0.72rem] tracking-[0.08em]">
     {
       idiomas.map((i) => (
         <li>
@@ -19,8 +19,8 @@ const { idioma } = Astro.props;
             lang={datosIdioma[i].html}
             aria-current={i === idioma ? 'true' : undefined}
             class:list={[
-              'py-1 underline-offset-[6px] transition-colors',
-              i === idioma ? 'text-magenta underline decoration-magenta' : 'text-pizarra hover:text-tinta hover:underline',
+              'py-1 underline-offset-[6px] transition-opacity',
+              i === idioma ? 'font-bold text-baliza underline decoration-2' : 'opacity-70 hover:underline hover:opacity-100',
             ]}
           >
             <abbr title={datosIdioma[i].nombre} class="no-underline">

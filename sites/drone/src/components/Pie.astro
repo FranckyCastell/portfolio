@@ -12,22 +12,20 @@ const t = textos[idioma].pie;
 const anio = new Date().getFullYear();
 ---
 
-<footer class="oscuro bg-noche text-bruma">
-  <div
-    class="mx-auto flex max-w-[1600px] flex-col gap-6 border-t border-bruma/15 px-5 py-10 sm:flex-row sm:items-end sm:justify-between lg:px-10"
-  >
+<footer data-tema="oscuro" class="bg-abismo text-cal">
+  <div class="mx-auto flex max-w-[1600px] flex-col gap-6 px-5 py-10 sm:flex-row sm:items-end sm:justify-between lg:px-10">
     <div class="flex items-start gap-3">
-      <Vertice class="mt-0.5 size-5 shrink-0 text-magenta-claro" />
+      <Vertice class="mt-0.5 size-5 shrink-0 text-baliza" />
       <div>
-        <p class="titular text-sm uppercase">{marca.nombre}</p>
-        <p class="telemetria mt-2 text-bruma/55">
+        <p class="titular text-xl tracking-[0.04em]">{marca.nombre}</p>
+        <p class="telemetria mt-2 text-niebla">
           {`© ${anio} `}
-          <a href="https://francastell.com" class="underline decoration-bruma/30 underline-offset-4 hover:text-bruma">{marca.autor}</a>
+          <a href="https://francastell.com" class="underline decoration-cal/30 underline-offset-4 hover:text-cal">{marca.autor}</a>
           {` · ${t.hecho}`}
         </p>
       </div>
     </div>
-    <a href="#inicio" class="telemetria inline-flex items-center gap-2 self-start text-bruma/75 hover:text-bruma sm:self-auto">
+    <a href="#inicio" class="telemetria inline-flex items-center gap-2 self-start text-cal/75 hover:text-cal sm:self-auto">
       {t.volver}
       <svg viewBox="0 0 20 20" class="size-3.5" aria-hidden="true"><path d="M10 16V4m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg>
     </a>

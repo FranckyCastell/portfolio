@@ -20,6 +20,9 @@ const vuelos = defineCollection({
       lon: z.number().min(-180).max(180),
       // Metros sobre el punto de despegue (RelativeAltitude en los metadatos DJI).
       altura: z.number().min(0),
+      // Inclinación de la cámara en grados (GimbalPitchDegree en los metadatos DJI).
+      // −90 = mirando recto hacia abajo, 0 = al horizonte.
+      camara: z.number().min(-90).max(30).default(-90),
       foto: image(),
       // Texto alternativo: describe lo que se ve. Si falta ca o en, se usa el castellano.
       descripcion: z.object({ es: texto, ca: texto.optional(), en: texto.optional() }),

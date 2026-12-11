@@ -25,7 +25,7 @@
 
   <path d="M52 28 L66 52 H38 Z" fill="none" stroke="#b0136e" stroke-width="2.4" stroke-linejoin="round"/>
   <circle cx="52" cy="44" r="3" fill="#b0136e"/>
-  <text x="80" y="48" class="tit">COTA 120 — de la carpeta sites/drone a drone.francastell.com</text>
+  <text x="80" y="48" class="tit">COTA 120 — de la carpeta sites/drone a mydrone.francastell.com</text>
   <line x1="40" y1="76" x2="1360" y2="76" stroke="#13203a" stroke-width="1"/>
 
   <!-- Fila 1: código y build -->
@@ -46,7 +46,7 @@
     <text x="390" y="180" class="tit">Astro 7 + Tailwind 4</text>
     <text x="390" y="210" class="txt">3 páginas: /, /ca/, /en/ (+ 404 por idioma)</text>
     <text x="390" y="234" class="txt">Fotos → WebP responsive sin EXIF/GPS</text>
-    <text x="390" y="258" class="txt">Mapa del mundo a SVG en build (d3-geo)</text>
+    <text x="390" y="258" class="txt">Mapas a SVG en build: mundo y Menorca (OSM)</text>
     <text x="390" y="282" class="txt">sitemap.xml con hreflang, robots.txt</text>
     <text x="390" y="306" class="nota">root directory: /sites/drone/</text>
   </g>
@@ -56,8 +56,8 @@
     <text x="820" y="150" class="etq">SALIDA</text>
     <text x="820" y="180" class="tit">dist/</text>
     <text x="820" y="210" class="txt">HTML estático, CSS y WebP</text>
-    <text x="820" y="234" class="txt">JS mínimo: altímetro,</text>
-    <text x="820" y="256" class="txt">visor y formulario</text>
+    <text x="820" y="234" class="txt">anime.js (≈36 KB gzip):</text>
+    <text x="820" y="256" class="txt">despegue, ruta, aterrizaje</text>
     <text x="820" y="286" class="mono">public/_headers</text>
     <text x="820" y="306" class="nota">caché y cabeceras</text>
   </g>
@@ -68,7 +68,7 @@
     <text x="1120" y="180" class="tit">Worker "drone"</text>
     <text x="1120" y="210" class="txt">Solo Static Assets,</text>
     <text x="1120" y="232" class="txt">sin script ni servidor</text>
-    <text x="1120" y="262" class="mono">drone.francastell.com</text>
+    <text x="1120" y="262" class="mono">mydrone.francastell.com</text>
     <text x="1120" y="284" class="txt">Custom Domain (DNS y</text>
     <text x="1120" y="306" class="txt">certificado automáticos)</text>
   </g>

@@ -1,6 +1,14 @@
 ---
+// Quién vuela: Menorca vista desde arriba. Al entrar, el agua poco profunda se extiende
+// alrededor de la costa (como se ve desde el dron), la costa se dibuja y aparece la isla.
+// Costa: OpenStreetMap (ODbL), simplificada en build por scripts/menorca.mjs.
+import { geoMercator, geoPath, geoCentroid, geoDistance } from 'd3-geo';
+import type { Feature, Polygon } from 'geojson';
+import menorcaJson from '../data/menorca.json';
 import { textos } from '../i18n/textos';
 import type { Idioma } from '../i18n/idiomas';
+import { coordenada } from '../lib/formato';
+import { datosIdioma } from '../i18n/idiomas';
 
 interface Props {
   idioma: Idioma;
@@ -8,26 +16,181 @@ interface Props {
 const { idioma } = Astro.props;
 const t = textos[idioma].quien;
 const [entrada, ...resto] = t.bio;
+
+const menorca = menorcaJson as unknown as Feature<Polygon>;
+const W = 900;
+const H = 640;
+// Margen extra arriba a la izquierda para la flecha hacia Barcelona.
+const proyeccion = geoMercator().fitExtent(
+  [
+    [170, 150],
+    [W - 40, H - 40],
+  ],
+  menorca,
+);
+const trazar = geoPath(proyeccion);
+const dCosta = trazar(menorca) ?? '';
+const [clon, clat] = geoCentroid(menorca);
+const centro = `${coordenada(clat, 'lat')} ${coordenada(clon, 'lon')}`;
+
+const lugares = [
+  { nombre: 'Ciutadella', lonlat: [3.8384, 40.0012] as [number, number], dx: 16, dy: 22, ancla: 'start' },
+  { nombre: 'Maó', lonlat: [4.2658, 39.8885] as [number, number], dx: -16, dy: -12, ancla: 'end' },
+].map((l) => {
+  const [x, y] = proyeccion(l.lonlat) ?? [0, 0];
+  return { ...l, x: Math.round(x), y: Math.round(y) };
+});
+
+// Flecha hacia Barcelona: dirección real (en la proyección) y distancia calculada.
+const BCN: [number, number] = [2.1734, 41.3851];
+const ciutadella = lugares[0];
+const [bx, by] = proyeccion(BCN) ?? [0, 0];
+const dir = Math.atan2(by - ciutadella.y, bx - ciutadella.x);
+const inicio = [ciutadella.x + Math.cos(dir) * 26, ciutadella.y + Math.sin(dir) * 26];
+const fin = [ciutadella.x + Math.cos(dir) * 150, ciutadella.y + Math.sin(dir) * 150];
+const kmBcn = Math.round(geoDistance(ciutadella.lonlat, BCN) * 6371);
+const kmTexto = new Intl.NumberFormat(datosIdioma[idioma].html).format(kmBcn);
+const punta = (a: number) => [fin[0] - Math.cos(dir + a) * 11, fin[1] - Math.sin(dir + a) * 11];
+const [p1, p2] = [punta(0.45), punta(-0.45)];
+const r = (n: number) => Math.round(n * 10) / 10;
+
+// Agua poco profunda: la misma costa con trazos cada vez más anchos y transparentes.
+const aguas = [
+  { ancho: 46, opacidad: 0.1 },
+  { ancho: 30, opacidad: 0.16 },
+  { ancho: 17, opacidad: 0.28 },
+  { ancho: 8, opacidad: 0.5 },
+];
 ---
 
-<section id="quien" aria-labelledby="titulo-quien" class="mx-auto max-w-[1600px] px-5 pb-24 lg:px-10 lg:pb-36">
-  <div class="grid gap-8 border-t border-tinta pt-6 lg:grid-cols-12 lg:gap-10">
-    <h2 id="titulo-quien" class="titular text-[clamp(2rem,4vw,3.75rem)] lg:col-span-5">{t.titulo}</h2>
+<section id="quien" aria-labelledby="titulo-quien" data-tema="claro" class="bg-cal text-tinta">
+  <div class="mx-auto max-w-[1600px] px-5 pb-24 lg:px-10 lg:pb-36">
+    <header class="border-t border-tinta pt-6">
+      <h2 id="titulo-quien" class="titular text-[clamp(2.8rem,6vw,6rem)]" data-titulo>{t.titulo}</h2>
+    </header>
 
-    <div class="lg:col-span-6 lg:col-start-7">
-      <p class="text-xl/relaxed text-pretty lg:text-2xl/relaxed">{entrada}</p>
-      {resto.map((parrafo) => <p class="mt-5 text-pretty text-pizarra lg:text-lg/relaxed">{parrafo}</p>)}
+    <div class="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-10">
+      <figure class="lg:col-span-7" data-menorca>
+        <div class="rounded-sm bg-abismo p-3 sm:p-6">
+          <svg viewBox={`0 0 ${W} ${H}`} class="block h-auto w-full" role="img" aria-labelledby="menorca-desc">
+            <title id="menorca-desc">{t.mapa.descripcion}</title>
+            <g fill="none" stroke="var(--color-cala)" stroke-linejoin="round">
+              {aguas.map((a) => <path d={dCosta} stroke-width={a.ancho} stroke-opacity={a.opacidad} data-agua={a.ancho} />)}
+            </g>
+            <path d={dCosta} fill="var(--color-mares)" data-isla></path>
+            <path d={dCosta} fill="none" stroke="var(--color-cal)" stroke-width="1.3" stroke-linejoin="round" data-costa></path>
 
-      <dl class="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-curva pt-6 sm:grid-cols-3 xl:grid-cols-5">
-        {
-          t.equipo.map((e) => (
-            <div>
-              <dt class="telemetria text-pizarra">{e.etiqueta}</dt>
-              <dd class="mt-1.5 font-medium">{e.valor}</dd>
-            </div>
-          ))
-        }
-      </dl>
+            <g data-rotulos>
+              {
+                lugares.map((l) => (
+                  <g>
+                    <circle cx={l.x} cy={l.y} r="4.5" fill="var(--color-abismo)" stroke="var(--color-abismo)" />
+                    <circle cx={l.x} cy={l.y} r="2.2" fill="var(--color-cal)" />
+                    <text x={l.x + l.dx} y={l.y + l.dy} text-anchor={l.ancla} class="rotulo">
+                      {l.nombre}
+                    </text>
+                  </g>
+                ))
+              }
+            </g>
+
+            <g data-flecha stroke="var(--color-baliza)" stroke-width="2" fill="none" stroke-linecap="round">
+              <path d={`M${r(inicio[0])} ${r(inicio[1])} L${r(fin[0])} ${r(fin[1])}`} stroke-dasharray="1 7" data-trazo></path>
+              <path d={`M${r(p1[0])} ${r(p1[1])} L${r(fin[0])} ${r(fin[1])} L${r(p2[0])} ${r(p2[1])}`}></path>
+            </g>
+            <text x={r(fin[0]) + 10} y={r(fin[1]) - 12} class="dato" data-flecha-texto>
+              {`Barcelona · ${kmTexto} km`}
+            </text>
+            <text x={W - 40} y={H - 16} text-anchor="end" class="dato" opacity="0.7">{`Menorca · ${centro}`}</text>
+          </svg>
+        </div>
+        <figcaption class="telemetria mt-2 text-piedra">{t.mapa.fuente}</figcaption>
+      </figure>
+
+      <div class="lg:col-span-5 lg:pt-2">
+        <p class="text-xl/relaxed text-pretty lg:text-[1.4rem]/relaxed">{entrada}</p>
+        {resto.map((parrafo) => <p class="mt-5 text-pretty text-piedra lg:text-lg/relaxed">{parrafo}</p>)}
+
+        <dl class="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-tinta/15 pt-6 sm:grid-cols-3">
+          {
+            t.equipo.map((e) => (
+              <div>
+                <dt class="telemetria text-piedra">{e.etiqueta}</dt>
+                <dd class="mt-1.5 font-bold">{e.valor}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
     </div>
   </div>
 </section>
+
+<style>
+  .rotulo {
+    font-family: var(--font-toponimo);
+    font-style: italic;
+    font-size: 26px;
+    fill: var(--color-abismo);
+    paint-order: stroke;
+    stroke: var(--color-mares);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  .dato {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    fill: var(--color-cal);
+  }
+</style>
+
+<script>
+  import { animate, createTimeline, onScroll, stagger, svg, utils } from 'animejs';
+  import { reducido } from '../scripts/movimiento';
+  import { revelarTitulos } from '../scripts/titulos';
+
+  revelarTitulos(document.querySelector('#quien'));
+  const fig = document.querySelector<HTMLElement>('[data-menorca]');
+
+  if (fig && !reducido) {
+    const aguas = [...fig.querySelectorAll<SVGPathElement>('[data-agua]')];
+    const isla = fig.querySelector('[data-isla]')!;
+    const [costa] = svg.createDrawable(fig.querySelector('[data-costa]')!);
+    const rotulos = fig.querySelectorAll('[data-rotulos] > g');
+    const flecha = fig.querySelector('[data-flecha]')!;
+    const flechaTexto = fig.querySelector('[data-flecha-texto]')!;
+
+    // Estado de partida: sin agua, sin isla y la costa sin dibujar.
+    utils.set(aguas, { strokeWidth: 0 });
+    utils.set(isla, { opacity: 0 });
+    utils.set(costa, { draw: '0 0' });
+    utils.set([...rotulos, flecha, flechaTexto], { opacity: 0 });
+
+    const tl = createTimeline({ autoplay: false })
+      // La costa se recorre como en kayak: a ras de agua, entera.
+      .add(costa, { draw: ['0 0', '0 1'], duration: 2600, ease: 'inOutSine' }, 0)
+      .add(isla, { opacity: [0, 1], duration: 1100, ease: 'outQuad' }, 1900)
+      .add(rotulos, { opacity: [0, 1], y: [8, 0], duration: 700, delay: stagger(140), ease: 'outExpo' }, 2600)
+      .add(flecha, { opacity: [0, 1], duration: 400 }, 2900)
+      .add(flechaTexto, { opacity: [0, 1], x: [-8, 0], duration: 700, ease: 'outExpo' }, 3100);
+    // Desde arriba se ve el agua poco profunda extendiéndose hacia fuera: primero la
+    // franja más cercana a la costa, luego las más anchas.
+    [...aguas].reverse().forEach((agua, i) => {
+      tl.add(agua, { strokeWidth: [0, Number(agua.dataset.agua)], duration: 1800, ease: 'outQuart' }, 1500 + i * 160);
+    });
+    const exterior = aguas[0];
+
+    onScroll({
+      target: fig,
+      enter: '75% top',
+      repeat: false,
+      onEnter: () => {
+        tl.play();
+        // Luego, el agua más lejana "respira" muy despacio.
+        animate(exterior, { strokeOpacity: [0.1, 0.18], duration: 3800, delay: 4200, loop: true, alternate: true, ease: 'inOutSine' });
+      },
+    });
+  }
+</script>

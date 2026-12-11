@@ -10,7 +10,7 @@ cannot take the others down:
 | :--- | :--- | :--- | :--- | :--- |
 | `francastell.com` | `sites/portfolio` | `portfolio` | Hiring managers, recruiters | Portfolio, get interviews |
 | `aiops.francastell.com` | `sites/aiops` | `aiops-landing` | CTOs, platform leads | Service landing, open a conversation |
-| `drone.francastell.com` | `sites/drone` | `drone` | Businesses and people in Menorca and Barcelona | Aerial photography, get commissions |
+| `mydrone.francastell.com` | `sites/drone` | `drone` | Businesses and people in Menorca and Barcelona | Aerial photography, get commissions |
 
 Static output. No backend, no database, no client-side framework. Shared design
 tokens live in `packages/ui` (`@francastell/ui`), consumed by npm workspaces.
@@ -60,7 +60,7 @@ sites/aiops/         # AIOps worker: landing only
 sites/drone/         # drone worker: Cota 120, es/ca/en, own tokens and AGENTS.md
   src/i18n/          # languages and every UI string
   src/content/vuelos/  # one .yaml + .jpg per photo
-  wrangler.toml      # Custom Domain drone.francastell.com
+  wrangler.toml      # Custom Domain mydrone.francastell.com
 packages/ui/         # @francastell/ui → theme.css (tokens, @theme, @utility)
 ```
 
@@ -131,7 +131,7 @@ zone_name = "francastell.com"
 
 Routing lives in four places: the apex is a Workers Custom Domain managed in
 the dashboard, `www` is a CNAME to the apex, the AIOps route is declared in
-`sites/aiops/wrangler.toml`, and `drone.francastell.com` is a Custom Domain
+`sites/aiops/wrangler.toml`, and `mydrone.francastell.com` is a Custom Domain
 declared in `sites/drone/wrangler.toml` (`custom_domain = true`: Cloudflare
 creates the DNS record and certificate on deploy). `sites/portfolio/src/worker.ts` redirects `francastell.com/aiops`
 with a 301 so old links keep working.
@@ -166,6 +166,9 @@ path `sites/drone/**` (it does not use `packages/`). Static assets only,
 9. **Workspace root deploy.** `npx wrangler deploy` fails from the repo root
    ("application detection ... root of a workspace"). Every Workers Builds
    trigger needs a site root directory.
+10. **Branch builds never deploy.** Non-production triggers must run
+    `npx wrangler versions upload`, never `npx wrangler deploy`: the latter
+    would publish any branch to production.
 
 ## AIOps animation
 
@@ -196,7 +199,7 @@ Manual checks:
 
 - `/` and `/about`, `/experience`, `/projects`, `/stack`, `/contact` return 200.
 - `aiops.francastell.com` returns 200 and shows the landing.
-- `drone.francastell.com`, `/ca/` and `/en/` return 200; `/ca/x` returns the Catalan 404.
+- `mydrone.francastell.com`, `/ca/` and `/en/` return 200; `/ca/x` returns the Catalan 404.
 - `francastell.com/aiops` returns 301 to the subdomain.
 - `sites/aiops/dist/` contains `index.html` (the landing is the site root now).
 - Both themes on the portfolio.

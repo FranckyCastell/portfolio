@@ -1,6 +1,6 @@
 // Todos los textos de la interfaz en los tres idiomas.
-// Los nombres de lugar (lugar y región de cada vuelo) NO se traducen: van en su
-// idioma local, como en las cartas. Los países sí, con Intl.DisplayNames.
+// Los nombres de lugar (lugar y región de cada vuelo, Ciutadella, Maó) NO se traducen:
+// van en su idioma local, como en las cartas. Los países sí, con Intl.DisplayNames.
 //
 // La historia de "Quién vuela" es un BORRADOR escrito a partir de lo que contó
 // Francesc (Menorca, la costa, las cuevas y el kayak). Revísala antes de publicar.
@@ -20,13 +20,25 @@ const es = {
   nav: {
     etiqueta: 'Secciones',
     vuelos: 'Vuelos',
-    mapa: 'Mapa',
+    ruta: 'Ruta',
     encargos: 'Encargos',
     quien: 'Quién vuela',
     contacto: 'Escríbeme',
   },
+  // Estados del HUD (pantalla del dron). Son decorativos: los lectores de pantalla no los leen.
+  hud: {
+    listo: 'Listo para despegar',
+    despegando: 'Despegando',
+    camara: 'Bajando la cámara',
+    enVuelo: 'En vuelo',
+    enRuta: 'En ruta',
+    enTierra: 'En tierra',
+    alt: 'Alt',
+    vs: 'V/S',
+    cam: 'Cám',
+  },
   portada: {
-    lema: 'Fotografía aérea · Menorca y Barcelona',
+    lema: 'Fotografía aérea con dron · Menorca y Barcelona',
     titulo: ['Crecí a ras de agua.', 'Ahora vuelo a 120\u00a0metros.'],
     intro:
       'Soy menorquín y vivo en Barcelona. Fotografío calas, costas y paisajes desde el aire, en la isla y cuando viajo. Si quieres fotos aéreas de tu casa, tu negocio o tu viaje, puedo volar para ti.',
@@ -34,7 +46,7 @@ const es = {
   },
   cuaderno: {
     titulo: 'Cuaderno de vuelo',
-    intro: 'Cada foto lleva el sitio, la fecha y la altura a la que la hice. Pulsa una para verla entera.',
+    intro: 'Cada foto lleva el sitio, la fecha, la altura y el ángulo de la cámara. Pulsa una para verla entera.',
     vuelos: (n: number) => `${n} ${n === 1 ? 'vuelo' : 'vuelos'}`,
     paises: (n: number) => `${n} ${n === 1 ? 'país' : 'países'}`,
     ejemplo: 'Ilustraciones de ejemplo mientras preparo las fotos reales',
@@ -51,12 +63,16 @@ const es = {
     pedir: 'Pedir esta foto',
     de: 'de',
   },
-  mapa: {
-    titulo: 'Dónde he volado',
-    intro: 'La línea magenta une los vuelos en el orden en que los hice.',
+  ruta: {
+    titulo: 'La ruta',
+    intro: 'Sigue bajando: el dron vuela de una foto a la siguiente, en el orden en que las hice.',
+    tramo: 'Tramo',
+    salida: 'Salida',
+    lineaRecta: 'en línea recta',
+    total: 'Recorrido total',
     proyeccion: 'Proyección Natural Earth · retícula de 15°',
     coordenadas: 'Coordenadas redondeadas al minuto',
-    descripcion: (n: number) => `Mapa del mundo con ${n} vuelos marcados. La lista de al lado los detalla.`,
+    descripcion: (n: number) => `Mapa del mundo con ${n} vuelos unidos por una ruta. La lista los detalla.`,
     lista: 'Vuelos en orden cronológico',
   },
   encargos: {
@@ -86,7 +102,7 @@ const es = {
         accion: 'Preguntar por una foto',
       },
     ],
-    pasosTitulo: 'Cómo funciona un encargo',
+    pasosTitulo: 'Checklist de un encargo',
     pasos: [
       'Me cuentas qué quieres fotografiar, dónde y para qué.',
       'Compruebo el espacio aéreo, los permisos del lugar y la previsión, y te paso presupuesto.',
@@ -109,8 +125,14 @@ const es = {
       { etiqueta: 'Peso', valor: 'Menos de 249 g' },
       { etiqueta: 'Base', valor: 'Menorca y Barcelona' },
     ],
+    mapa: {
+      descripcion:
+        'Mapa de Menorca con el agua poco profunda de su costa, Ciutadella y Maó, y una flecha que señala Barcelona.',
+      fuente: 'Costa © colaboradores de OpenStreetMap (ODbL)',
+    },
   },
   contacto: {
+    aterrizaje: 'Aterrizaje',
     suelo: 'A ras de agua',
     titulo: 'Escríbeme.',
     intro: 'Cuéntame qué foto te interesa o qué quieres fotografiar desde el aire. Te contesto por correo.',
@@ -144,7 +166,6 @@ const es = {
     hecho: 'Fotos hechas con un DJI Lito 1',
     volver: 'Volver al despegue',
   },
-  altimetro: { techo: 'Techo' },
   e404: {
     meta: 'Página no encontrada',
     aviso: 'Error 404 · Señal perdida',
@@ -170,13 +191,24 @@ const ca: Textos = {
   nav: {
     etiqueta: 'Seccions',
     vuelos: 'Vols',
-    mapa: 'Mapa',
+    ruta: 'Ruta',
     encargos: 'Encàrrecs',
     quien: 'Qui vola',
     contacto: 'Escriu-me',
   },
+  hud: {
+    listo: 'A punt per enlairar-se',
+    despegando: "S'enlaira",
+    camara: 'Baixant la càmera',
+    enVuelo: 'En vol',
+    enRuta: 'En ruta',
+    enTierra: 'A terra',
+    alt: 'Alt',
+    vs: 'V/S',
+    cam: 'Càm',
+  },
   portada: {
-    lema: 'Fotografia aèria · Menorca i Barcelona',
+    lema: 'Fotografia aèria amb dron · Menorca i Barcelona',
     titulo: ["Vaig créixer arran d'aigua.", 'Ara volo a 120\u00a0metres.'],
     intro:
       "Soc menorquí i visc a Barcelona. Fotografio cales, costes i paisatges des de l'aire, a l'illa i quan viatjo. Si vols fotos aèries de casa teva, del teu negoci o del teu viatge, puc volar per a tu.",
@@ -184,7 +216,7 @@ const ca: Textos = {
   },
   cuaderno: {
     titulo: 'Quadern de vol',
-    intro: "Cada foto porta el lloc, la data i l'altura a la qual la vaig fer. Prem-ne una per veure-la sencera.",
+    intro: "Cada foto porta el lloc, la data, l'altura i l'angle de la càmera. Prem-ne una per veure-la sencera.",
     vuelos: (n: number) => `${n} ${n === 1 ? 'vol' : 'vols'}`,
     paises: (n: number) => `${n} ${n === 1 ? 'país' : 'països'}`,
     ejemplo: "Il·lustracions d'exemple mentre preparo les fotos reals",
@@ -201,12 +233,16 @@ const ca: Textos = {
     pedir: 'Demana aquesta foto',
     de: 'de',
   },
-  mapa: {
-    titulo: 'On he volat',
-    intro: "La línia magenta uneix els vols en l'ordre en què els vaig fer.",
+  ruta: {
+    titulo: 'La ruta',
+    intro: "Continua baixant: el dron vola d'una foto a la següent, en l'ordre en què les vaig fer.",
+    tramo: 'Tram',
+    salida: 'Sortida',
+    lineaRecta: 'en línia recta',
+    total: 'Recorregut total',
     proyeccion: 'Projecció Natural Earth · retícula de 15°',
     coordenadas: 'Coordenades arrodonides al minut',
-    descripcion: (n: number) => `Mapa del món amb ${n} vols marcats. La llista del costat els detalla.`,
+    descripcion: (n: number) => `Mapa del món amb ${n} vols units per una ruta. La llista els detalla.`,
     lista: 'Vols en ordre cronològic',
   },
   encargos: {
@@ -236,7 +272,7 @@ const ca: Textos = {
         accion: 'Pregunta per una foto',
       },
     ],
-    pasosTitulo: 'Com funciona un encàrrec',
+    pasosTitulo: "Checklist d'un encàrrec",
     pasos: [
       "M'expliques què vols fotografiar, on i per a què.",
       "Comprovo l'espai aeri, els permisos del lloc i la previsió, i et passo pressupost.",
@@ -259,8 +295,14 @@ const ca: Textos = {
       { etiqueta: 'Pes', valor: 'Menys de 249 g' },
       { etiqueta: 'Base', valor: 'Menorca i Barcelona' },
     ],
+    mapa: {
+      descripcion:
+        "Mapa de Menorca amb l'aigua poc fonda de la seva costa, Ciutadella i Maó, i una fletxa que assenyala Barcelona.",
+      fuente: 'Costa © col·laboradors d’OpenStreetMap (ODbL)',
+    },
   },
   contacto: {
+    aterrizaje: 'Aterratge',
     suelo: "Arran d'aigua",
     titulo: 'Escriu-me.',
     intro: "Explica'm quina foto t'interessa o què vols fotografiar des de l'aire. Et contesto per correu.",
@@ -294,7 +336,6 @@ const ca: Textos = {
     hecho: 'Fotos fetes amb un DJI Lito 1',
     volver: "Torna a l'enlairament",
   },
-  altimetro: { techo: 'Sostre' },
   e404: {
     meta: 'Pàgina no trobada',
     aviso: 'Error 404 · Senyal perdut',
@@ -317,13 +358,24 @@ const en: Textos = {
   nav: {
     etiqueta: 'Sections',
     vuelos: 'Flights',
-    mapa: 'Map',
+    ruta: 'Route',
     encargos: 'Services',
     quien: 'Who flies',
     contacto: 'Get in touch',
   },
+  hud: {
+    listo: 'Ready for take-off',
+    despegando: 'Taking off',
+    camara: 'Tilting camera down',
+    enVuelo: 'In flight',
+    enRuta: 'En route',
+    enTierra: 'Landed',
+    alt: 'Alt',
+    vs: 'V/S',
+    cam: 'Cam',
+  },
   portada: {
-    lema: 'Aerial photography · Menorca and Barcelona',
+    lema: 'Aerial drone photography · Menorca and Barcelona',
     titulo: ['I grew up at sea level.', 'Now I fly at 120\u00a0metres.'],
     intro:
       "I'm from Menorca and live in Barcelona. I photograph coves, coastlines and landscapes from the air, on the island and when I travel. If you'd like aerial photos of your home, your business or your trip, I can fly for you.",
@@ -331,7 +383,7 @@ const en: Textos = {
   },
   cuaderno: {
     titulo: 'Flight log',
-    intro: 'Every photo carries the place, the date and the height I took it from. Tap one to see it in full.',
+    intro: 'Every photo carries the place, the date, the height and the camera angle. Tap one to see it in full.',
     vuelos: (n: number) => `${n} ${n === 1 ? 'flight' : 'flights'}`,
     paises: (n: number) => `${n} ${n === 1 ? 'country' : 'countries'}`,
     ejemplo: 'Sample illustrations while I prepare the real photos',
@@ -348,12 +400,16 @@ const en: Textos = {
     pedir: 'Ask about this photo',
     de: 'of',
   },
-  mapa: {
-    titulo: "Where I've flown",
-    intro: 'The magenta line joins the flights in the order I made them.',
+  ruta: {
+    titulo: 'The route',
+    intro: 'Keep scrolling: the drone flies from one photo to the next, in the order I took them.',
+    tramo: 'Leg',
+    salida: 'Start',
+    lineaRecta: 'as the crow flies',
+    total: 'Total distance',
     proyeccion: 'Natural Earth projection · 15° graticule',
     coordenadas: 'Coordinates rounded to the minute',
-    descripcion: (n: number) => `World map with ${n} flights marked. The list next to it gives the details.`,
+    descripcion: (n: number) => `World map with ${n} flights joined by a route. The list gives the details.`,
     lista: 'Flights in chronological order',
   },
   encargos: {
@@ -383,7 +439,7 @@ const en: Textos = {
         accion: 'Ask about a photo',
       },
     ],
-    pasosTitulo: 'How a commission works',
+    pasosTitulo: 'Commission checklist',
     pasos: [
       'You tell me what you want photographed, where and what for.',
       'I check the airspace, local permissions and the forecast, and send you a quote.',
@@ -406,8 +462,14 @@ const en: Textos = {
       { etiqueta: 'Weight', valor: 'Under 249 g' },
       { etiqueta: 'Base', valor: 'Menorca and Barcelona' },
     ],
+    mapa: {
+      descripcion:
+        'Map of Menorca showing the shallow water along its coast, Ciutadella and Maó, and an arrow pointing to Barcelona.',
+      fuente: 'Coastline © OpenStreetMap contributors (ODbL)',
+    },
   },
   contacto: {
+    aterrizaje: 'Landing',
     suelo: 'Sea level',
     titulo: 'Get in touch.',
     intro: "Tell me which photo you're interested in or what you'd like photographed from the air. I'll reply by email.",
@@ -441,7 +503,6 @@ const en: Textos = {
     hecho: 'Photos taken with a DJI Lito 1',
     volver: 'Back to take-off',
   },
-  altimetro: { techo: 'Ceiling' },
   e404: {
     meta: 'Page not found',
     aviso: 'Error 404 · Signal lost',

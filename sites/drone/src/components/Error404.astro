@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Vertice from './Vertice.astro';
+import Dron from './Dron.astro';
 import { marca } from '../config';
 import { textos } from '../i18n/textos';
 import { rutaInicio, type Idioma } from '../i18n/idiomas';
@@ -14,21 +15,34 @@ const inicio = rutaInicio(idioma);
 ---
 
 <Base idioma={idioma} titulo={t.meta} error>
-  <main id="contenido" class="mx-auto flex min-h-svh max-w-[1600px] flex-col px-5 py-8 lg:px-10">
+  <main id="contenido" class="relative flex min-h-svh flex-col overflow-hidden bg-abismo px-5 py-8 text-cal lg:px-10">
     <a href={inicio} class="flex items-center gap-2.5 self-start">
-      <Vertice class="size-6 text-magenta" />
-      <span class="titular text-[1.05rem] uppercase">{marca.nombre}</span>
+      <Vertice class="size-6 text-baliza" />
+      <span class="titular text-[1.45rem] tracking-[0.04em]">{marca.nombre}</span>
     </a>
-    <div class="max-w-3xl py-20">
-      <p class="telemetria text-magenta">{t.aviso}</p>
-      <h1 class="titular mt-4 text-[clamp(2.4rem,6vw,5rem)] text-balance">{t.titulo}</h1>
-      <p class="mt-6 max-w-[44ch] text-pizarra lg:text-lg">{t.texto}</p>
-      <a
-        href={inicio}
-        class="mt-8 inline-block rounded-full bg-tinta px-5 py-3 font-mono text-xs tracking-wide text-bruma uppercase transition-colors [font-stretch:87.5%] hover:bg-magenta"
-      >
-        {t.volver}
-      </a>
+    <div class="relative z-10 my-auto max-w-3xl py-20">
+      <p class="telemetria text-baliza">{t.aviso}</p>
+      <h1 class="titular mt-4 text-[clamp(3rem,8vw,7rem)]">{t.titulo}</h1>
+      <p class="mt-6 max-w-[44ch] text-cal/75 lg:text-lg">{t.texto}</p>
+      <a href={inicio} class="boton mt-8 bg-baliza text-abismo hover:bg-cal">{t.volver}</a>
+    </div>
+    <!-- Un dron a la deriva, sin señal -->
+    <div class="deriva pointer-events-none absolute right-[8%] bottom-[12%] text-cal/25" aria-hidden="true">
+      <Dron class="size-40 sm:size-56" />
     </div>
   </main>
 </Base>
+
+<style>
+  .deriva {
+    animation: deriva 9s ease-in-out infinite alternate;
+  }
+  @keyframes deriva {
+    from {
+      transform: translate(0, 0) rotate(-8deg);
+    }
+    to {
+      transform: translate(-40px, -24px) rotate(14deg);
+    }
+  }
+</style>
