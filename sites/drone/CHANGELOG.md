@@ -1,5 +1,22 @@
 # Changelog
 
+## [11-12-2026] Portada nueva: del kayak a los 120 m
+
+**Qué cambió:**
+- **`Portada.astro`** se reescribe sin foto de fondo. Ahora es un perfil de costa visto de lado con dos cotas: el mar a 0 m, con un kayak, y una línea discontinua a 120 m («altura máxima en la UE»).
+- **Animación (anime.js)**: el dron despega del kayak y sube hasta los 120 m. La escala de altitud (marcas cada 10 m) y el campo de visión de la cámara crecen con él. «Crecí a ras de agua» sale del agua y «Ahora vuelo a 120 metros» cuelga del techo.
+- **Decorado**: acantilado de marès con cueva y pinos, y tres capas de olas en bucle.
+- **Capturas**: en pantallas de 1200 × 800 o más pasan las 5 primeras fotos del cuaderno.
+- **Comportamiento**: cualquier gesto acelera la intro ×3,5, los bucles se paran fuera de pantalla y al hacer scroll el dron sale por arriba.
+- **Maquetación**: la escena se alinea con el marco de 1600 px. El texto bajo el agua va en el flujo normal, así que en móviles bajos la portada crece en vez de cortarse.
+- **Sin animación**: con movimiento reducido o sin JS se ve el estado final.
+- **Foto destacada**: ya no sale en la portada. `getPortada()` solo da la imagen de Open Graph, y `Portada` recibe `vuelos` en vez de un vuelo.
+- **Textos y colores**: se añaden `portada.cota`, `portada.captura` y el color `pino` #1f4236. Se quitan los estados del HUD que ya no se usan (`listo`, `despegando`, `camara`, `enRuta`, `vs`).
+
+**Por qué:** Al propietario no le gustaba la portada con una foto suya inclinada en 3D y pidió algo más original. La nueva escena cuenta el titular, del kayak en Menorca al techo legal del dron, sin depender de ninguna foto.
+
+---
+
 ## [11-12-2026] Fotos reales en el cuaderno
 
 **Qué cambió:**

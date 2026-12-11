@@ -52,7 +52,7 @@ npm run menorca        # regenera src/data/menorca.json desde OpenStreetMap
 | `src/content.config.ts` | Esquema de `vuelos` (`pais` ISO, `altura` y `camara` opcionales, `orden`, `descripcion.{es,ca,en}`) |
 | `src/lib/vuelos.ts` | `getVuelos(idioma)`: orden cronológico, número de vuelo, país traducido y texto alternativo |
 | `src/components/Inicio.astro` | La página completa; `pages/index.astro`, `ca/index.astro` y `en/index.astro` solo eligen el idioma |
-| `src/components/Portada.astro` | Despegue: escena 3D (cielo, plano con la foto, bruma) + HUD + línea de tiempo |
+| `src/components/Portada.astro` | Despegue: perfil de costa (mar a 0 m, techo de 120 m, kayak, acantilado de marès con cueva). El dron sube del kayak a los 120 m; recibe `vuelos` para las capturas |
 | `src/components/Cuaderno.astro` | Galería con la animación de captura por foto; `Visor.astro` es el `<dialog>` |
 | `src/components/Ruta.astro` | Mapa fijo (`sticky`) en una pista alta; el scroll mueve el dron por la ruta |
 | `src/components/SobreMi.astro` | Bio + Menorca (`src/data/menorca.json`), con flecha y distancia a Barcelona calculadas |
@@ -67,8 +67,9 @@ npm run menorca        # regenera src/data/menorca.json desde OpenStreetMap
 
 - **Idioma**: todos los componentes reciben `idioma` y leen `textos[idioma]`. No escribas texto visible directamente en una plantilla.
 - **Tema de la cabecera**: cada sección lleva `data-tema="oscuro|claro"`. La cabecera fija cambia de color según la sección que tiene debajo.
-- **Telemetría**: solo aparece con una foto del cuaderno (`[data-captura]`) cerca del centro de la pantalla, y lee sus `data-hud-alt`, `data-hud-num`, `data-hud-lat` y `data-hud-lon`. El resto de secciones tiene su propio instrumento (HUD de la portada, panel de la ruta, plataforma del contacto).
-- **Despegue sin parpadeo**: un script en línea del `<head>` pone `.intro` en `<html>` si hay JS y movimiento permitido. El CSS oculta los `[data-intro]` y coloca el plano inclinado. Las animaciones `rescate*` lo dejan todo en su estado final a los 10 s si el script no llega a ejecutarse.
+- **Telemetría**: solo aparece con una foto del cuaderno (`[data-captura]`) cerca del centro de la pantalla, y lee sus `data-hud-alt`, `data-hud-num`, `data-hud-lat` y `data-hud-lon`. El resto de secciones tiene su propio instrumento (escala de altitud de la portada, panel de la ruta, plataforma del contacto).
+- **Despegue sin parpadeo**: un script en línea del `<head>` pone `.intro` en `<html>` si hay JS y movimiento permitido. El CSS oculta los `[data-intro]`, deja el dron en el kayak (`--alt: 0`) y esconde las líneas de cota y el titular. Las animaciones `rescate*` lo dejan todo en su estado final a los 10 s si el script no llega a ejecutarse.
+- **Geometría de la portada**: todo cuelga de variables CSS en `.portada`: `--H` (alto de la escena), `--y0` (mar), `--y120` (techo), `--xd` (vertical del dron, dentro del marco de 1600 px) y `--alt` (0–1). El script solo anima `--alt`; dron, escala, campo de visión y cifra se calculan a partir de ella. Lo que va encima de una cota se ancla con `top` + `translate`, no con `bottom`, porque el texto de debajo del agua está en el flujo y puede alargar la portada en móviles bajos.
 - **Rellenar el contacto**: un enlace con `data-motivo` (`negocio` | `sesion` | `copia` | `otro`) y opcionalmente `data-foto` rellena el formulario. También funcionan `?motivo=` y `?foto=`.
 - **Visor**: `[data-visor="<índice>"]` abre `<dialog id="visor">`. Los datos van en `#visor-datos`.
 - **Número de vuelo**: lo calcula `getVuelos()`. No añadas `numero` al YAML.
@@ -96,7 +97,7 @@ npm run menorca        # regenera src/data/menorca.json desde OpenStreetMap
   - Cuerpo: B612.
 - **Metros**: dentro de `telemetria`, el metro va con `<span class="normal-case">m</span>`.
 - **Espacios en Astro 7**: Astro elimina los espacios entre expresiones separadas por un salto de línea. Usa template strings: `` {`${a} · ${b}`} ``.
-- **Calidad mínima**: foco visible, texto alternativo en cada foto, diseño responsive desde 390 px y HUD con `aria-hidden` (sus datos están también en texto).
+- **Calidad mínima**: foco visible, texto alternativo en cada foto, diseño responsive desde 360 px y HUD con `aria-hidden` (sus datos están también en texto).
 
 ## Contenido y datos
 

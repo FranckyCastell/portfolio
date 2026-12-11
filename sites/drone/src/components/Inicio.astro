@@ -1,7 +1,7 @@
 ---
 // La página completa en un idioma. src/pages/{index,ca/index,en/index}.astro solo eligen el idioma.
-// Es un vuelo: despegue (Portada) → capturas (Cuaderno) → ruta (Ruta) → en tierra
-// (Quién vuela) → aterrizaje (Contacto).
+// Es un vuelo: despegue desde el kayak (Portada) → capturas (Cuaderno) → ruta (Ruta) →
+// en tierra (Quién vuela) → aterrizaje (Contacto).
 import Base from '../layouts/Base.astro';
 import Cabecera from './Cabecera.astro';
 import Telemetria from './Telemetria.astro';
@@ -23,6 +23,7 @@ const vuelos = await getVuelos(idioma);
 if (vuelos.length === 0) {
   throw new Error('No hay vuelos en src/content/vuelos/. Añade al menos uno (YAML + foto).');
 }
+// La foto destacada ya no está en la portada: se usa como imagen al compartir (Open Graph).
 const portada = getPortada(vuelos);
 ---
 
@@ -30,7 +31,7 @@ const portada = getPortada(vuelos);
   <Cabecera idioma={idioma} />
   <Telemetria idioma={idioma} />
   <main id="contenido">
-    <Portada vuelo={portada} idioma={idioma} />
+    <Portada vuelos={vuelos} idioma={idioma} />
     <Cuaderno vuelos={vuelos} idioma={idioma} />
     <Ruta vuelos={vuelos} idioma={idioma} />
     <SobreMi idioma={idioma} />
