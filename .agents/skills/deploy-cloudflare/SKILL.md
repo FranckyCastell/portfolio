@@ -31,6 +31,12 @@ sin errores antes de commitear.
 Todos están conectados a este repo en **Cloudflare Workers Builds**. Cada push a
 `main` construye y despliega. No hace falta `wrangler deploy` manual.
 
+Ramas que no son `main`: `portfolio` tiene un segundo trigger, "Deploy non-production
+branches", con root directory `/sites/portfolio/`, watch paths `sites/portfolio/**`
+y `packages/**`, y deploy **`npx wrangler versions upload`**. Sube una versión de
+prueba con su URL de preview y **no toca producción**. Nunca pongas
+`wrangler deploy` en un trigger de ramas: publicaría cualquier rama en producción.
+
 Watch paths por worker: `sites/<sitio>/**` y `packages/**`. Un cambio en
 `packages/ui/theme.css` debe reconstruir portfolio y aiops. `drone` solo vigila
 `sites/drone/**`, porque no usa `packages/ui`.

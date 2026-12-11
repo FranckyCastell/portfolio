@@ -166,6 +166,9 @@ path `sites/drone/**` (it does not use `packages/`). Static assets only,
 9. **Workspace root deploy.** `npx wrangler deploy` fails from the repo root
    ("application detection ... root of a workspace"). Every Workers Builds
    trigger needs a site root directory.
+10. **Branch builds never deploy.** Non-production triggers must run
+    `npx wrangler versions upload`, never `npx wrangler deploy`: the latter
+    would publish any branch to production.
 
 ## AIOps animation
 
