@@ -1,14 +1,13 @@
 ---
 // La página completa en un idioma. src/pages/{index,ca/index,en/index}.astro solo eligen el idioma.
 // Es un vuelo: despegue (Portada) → capturas (Cuaderno) → ruta (Ruta) → en tierra
-// (Encargos, Quién vuela) → aterrizaje (Contacto).
+// (Quién vuela) → aterrizaje (Contacto).
 import Base from '../layouts/Base.astro';
 import Cabecera from './Cabecera.astro';
 import Telemetria from './Telemetria.astro';
 import Portada from './Portada.astro';
 import Cuaderno from './Cuaderno.astro';
 import Ruta from './Ruta.astro';
-import Encargos from './Encargos.astro';
 import SobreMi from './SobreMi.astro';
 import Contacto from './Contacto.astro';
 import Pie from './Pie.astro';
@@ -34,7 +33,6 @@ const portada = getPortada(vuelos);
     <Portada vuelo={portada} idioma={idioma} />
     <Cuaderno vuelos={vuelos} idioma={idioma} />
     <Ruta vuelos={vuelos} idioma={idioma} />
-    <Encargos idioma={idioma} />
     <SobreMi idioma={idioma} />
     <Contacto idioma={idioma} />
   </main>

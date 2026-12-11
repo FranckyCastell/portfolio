@@ -21,7 +21,6 @@ const es = {
     etiqueta: 'Secciones',
     vuelos: 'Vuelos',
     ruta: 'Ruta',
-    encargos: 'Encargos',
     quien: 'Quién vuela',
     contacto: 'Escríbeme',
   },
@@ -74,41 +73,6 @@ const es = {
     coordenadas: 'Coordenadas redondeadas al minuto',
     descripcion: (n: number) => `Mapa del mundo con ${n} vuelos unidos por una ruta. La lista los detalla.`,
     lista: 'Vuelos en orden cronológico',
-  },
-  encargos: {
-    titulo: 'Fotos aéreas por encargo',
-    intro:
-      'Si te gusta cómo se ve un sitio desde aquí arriba, puedo volar para ti. Trabajo en Menorca y en Barcelona; si es en otro lugar, cuéntamelo.',
-    servicios: [
-      {
-        motivo: 'negocio',
-        titulo: 'Para tu negocio',
-        texto:
-          'Alojamientos y casas de vacaciones, restaurantes, empresas de kayak o de barcos, inmobiliarias. Fotos que enseñan el sitio y lo que tiene alrededor: la cala, el pueblo, el camino de llegada.',
-        accion: 'Pedir presupuesto',
-      },
-      {
-        motivo: 'sesion',
-        titulo: 'Para ti',
-        texto:
-          'Una sesión en una cala, remando en kayak o a bordo de una barca: un viaje en grupo, un aniversario, una pedida. Fotos vuestras con todo el paisaje alrededor.',
-        accion: 'Proponer una sesión',
-      },
-      {
-        motivo: 'copia',
-        titulo: 'Copias y licencias',
-        texto:
-          'Cualquier foto del cuaderno, impresa para tu pared o con licencia para tu web, tu revista o tu campaña. Te envío el archivo a resolución completa con las condiciones por escrito.',
-        accion: 'Preguntar por una foto',
-      },
-    ],
-    pasosTitulo: 'Checklist de un encargo',
-    pasos: [
-      'Me cuentas qué quieres fotografiar, dónde y para qué.',
-      'Compruebo el espacio aéreo, los permisos del lugar y la previsión, y te paso presupuesto.',
-      'Volamos el día y a la hora con mejor luz.',
-      'Te entrego las fotos editadas, listas para usar.',
-    ],
   },
   quien: {
     titulo: 'Quién vuela',
@@ -192,7 +156,6 @@ const ca: Textos = {
     etiqueta: 'Seccions',
     vuelos: 'Vols',
     ruta: 'Ruta',
-    encargos: 'Encàrrecs',
     quien: 'Qui vola',
     contacto: 'Escriu-me',
   },
@@ -244,41 +207,6 @@ const ca: Textos = {
     coordenadas: 'Coordenades arrodonides al minut',
     descripcion: (n: number) => `Mapa del món amb ${n} vols units per una ruta. La llista els detalla.`,
     lista: 'Vols en ordre cronològic',
-  },
-  encargos: {
-    titulo: 'Fotos aèries per encàrrec',
-    intro:
-      "Si t'agrada com es veu un lloc des d'aquí dalt, puc volar per a tu. Treballo a Menorca i a Barcelona; si és en un altre lloc, explica-m'ho.",
-    servicios: [
-      {
-        motivo: 'negocio',
-        titulo: 'Per al teu negoci',
-        texto:
-          "Allotjaments i cases de vacances, restaurants, empreses de caiac o de vaixells, immobiliàries. Fotos que ensenyen el lloc i el que té al voltant: la cala, el poble, el camí d'arribada.",
-        accion: 'Demana pressupost',
-      },
-      {
-        motivo: 'sesion',
-        titulo: 'Per a tu',
-        texto:
-          "Una sessió en una cala, remant en caiac o a bord d'una barca: un viatge en grup, un aniversari, una petició de mà. Fotos vostres amb tot el paisatge al voltant.",
-        accion: 'Proposa una sessió',
-      },
-      {
-        motivo: 'copia',
-        titulo: 'Còpies i llicències',
-        texto:
-          "Qualsevol foto del quadern, impresa per a la teva paret o amb llicència per al teu web, la teva revista o la teva campanya. T'envio l'arxiu a resolució completa amb les condicions per escrit.",
-        accion: 'Pregunta per una foto',
-      },
-    ],
-    pasosTitulo: "Checklist d'un encàrrec",
-    pasos: [
-      "M'expliques què vols fotografiar, on i per a què.",
-      "Comprovo l'espai aeri, els permisos del lloc i la previsió, i et passo pressupost.",
-      "Volem el dia i a l'hora amb millor llum.",
-      "T'entrego les fotos editades, a punt per fer servir.",
-    ],
   },
   quien: {
     titulo: 'Qui vola',
@@ -359,7 +287,6 @@ const en: Textos = {
     etiqueta: 'Sections',
     vuelos: 'Flights',
     ruta: 'Route',
-    encargos: 'Services',
     quien: 'Who flies',
     contacto: 'Get in touch',
   },
@@ -411,41 +338,6 @@ const en: Textos = {
     coordenadas: 'Coordinates rounded to the minute',
     descripcion: (n: number) => `World map with ${n} flights joined by a route. The list gives the details.`,
     lista: 'Flights in chronological order',
-  },
-  encargos: {
-    titulo: 'Aerial photos to order',
-    intro:
-      "If you like how a place looks from up here, I can fly for you. I work in Menorca and Barcelona; if it's somewhere else, tell me about it.",
-    servicios: [
-      {
-        motivo: 'negocio',
-        titulo: 'For your business',
-        texto:
-          'Holiday rentals and hotels, restaurants, kayak and boat companies, estate agents. Photos that show the place and what surrounds it: the cove, the village, the way in.',
-        accion: 'Ask for a quote',
-      },
-      {
-        motivo: 'sesion',
-        titulo: 'For you',
-        texto:
-          'A session in a cove, paddling a kayak or aboard a boat: a group trip, an anniversary, a proposal. Photos of you with the whole landscape around you.',
-        accion: 'Suggest a session',
-      },
-      {
-        motivo: 'copia',
-        titulo: 'Prints and licences',
-        texto:
-          'Any photo from the log, printed for your wall or licensed for your website, magazine or campaign. I send the full-resolution file with the terms in writing.',
-        accion: 'Ask about a photo',
-      },
-    ],
-    pasosTitulo: 'Commission checklist',
-    pasos: [
-      'You tell me what you want photographed, where and what for.',
-      'I check the airspace, local permissions and the forecast, and send you a quote.',
-      'We fly on the day and at the hour with the best light.',
-      'I deliver the edited photos, ready to use.',
-    ],
   },
   quien: {
     titulo: 'Who flies',

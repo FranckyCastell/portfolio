@@ -5,11 +5,11 @@ Contexto para agentes que trabajen en `sites/drone`. Las reglas del monorepo est
 ## Qué es
 
 - **Marca**: **Cota 120**, la web de fotografía aérea de Francesc Castell en `mydrone.francastell.com`.
-- **Objetivo**: conseguir encargos. Por orden de prioridad: sesiones para negocios, sesiones para particulares y copias o licencias de fotos.
+- **Objetivo**: que quien vea las fotos escriba. No hay sección de servicios (el propietario la quitó): los motivos viven solo en el formulario de contacto (`negocio`, `sesion`, `copia`, `otro`).
 - **Propietario**: es **de Menorca y vive en Barcelona**. Creció haciendo kayak por la costa y entrando en cuevas desde el agua. Vuela un **DJI Lito 1** (sensor CMOS de 1/2", hasta 48 MP, menos de 249 g, C0; datos de dji.com).
 - **Idiomas**: castellano (`/`, por defecto), catalán (`/ca/`) e inglés británico (`/en/`). El código y los comentarios van en castellano.
 - **Nombre**: 120 m es la altura máxima de la categoría abierta en la UE; «cota» es la marca de altura de los mapas. El titular une las dos alturas: «Crecí a ras de agua. Ahora vuelo a 120 metros.»
-- **Concepto**: **la página es un vuelo**. Despegue (Portada), capturas (Cuaderno), ruta (Ruta), en tierra (Encargos, Quién vuela) y aterrizaje (Contacto). Cada animación tiene que contar algo de ese vuelo; no añadas animaciones decorativas.
+- **Concepto**: **la página es un vuelo**. Despegue (Portada), capturas (Cuaderno), ruta (Ruta), en tierra (Quién vuela) y aterrizaje (Contacto). Cada animación tiene que contar algo de ese vuelo; no añadas animaciones decorativas.
 
 ## Stack
 
