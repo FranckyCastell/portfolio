@@ -130,7 +130,7 @@ const datos = JSON.stringify({ fracciones, tramos, totalKm }).replace(/</g, '\\u
                 <span class="toponimo text-xl text-cal" data-r-tramo>{`${vuelos[0]?.lugar} → ${vuelos.at(-1)?.lugar}`}</span>
               </p>
               <p class="telemetria mt-3 flex items-baseline justify-between gap-3 text-niebla">
-                <span><span class="text-lg font-bold text-cal" data-r-km>{km.format(totalKm)}</span><span class="normal-case">{' km'}</span></span>
+                <span><span class="font-sans text-lg font-bold tracking-normal text-cal tabular-nums" data-r-km>{km.format(totalKm)}</span><span class="normal-case">{' km'}</span></span>
                 <span data-r-linea>{t.ruta.lineaRecta}</span>
               </p>
               <div class="mt-3 h-1 rounded-full bg-cal/12"><span class="block h-full origin-left rounded-full bg-baliza" data-r-progreso></span></div>
